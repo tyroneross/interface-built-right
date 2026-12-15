@@ -59,7 +59,7 @@
     "postinstall": "node scripts/postinstall.js || true",
     "dev": "tsx watch src/index.ts",
     "build": "npm run build:ts && npm run build:sim-driver",
-    "build:ts": "tsup",
+    "build:ts": "node scripts/clean-dist.mjs && tsup",
     "build:sim-driver": "node scripts/build-sim-driver.js",
     "build:cli": "tsup --config tsup.config.ts",
     "typecheck": "tsc --noEmit",
@@ -94,14 +94,6 @@
     "visual-regression"
   ],
   "author": "Tyrone Ross, Jr",
-  "dependencies": {
-    "commander": "^15.0.0",
-    "nanoid": "^5.1.16",
-    "pixelmatch": "^7.2.0",
-    "pngjs": "^7.0.0",
-    "ws": "^8.22.0",
-    "zod": "^4.4.3"
-  },
   "overrides": {
     "esbuild": "0.28.1"
   },
@@ -111,12 +103,18 @@
     "@types/pixelmatch": "^5.2.6",
     "@types/pngjs": "^6.0.5",
     "@types/ws": "^8.18.2",
+    "commander": "^15.0.0",
     "eslint": "^9.39.4",
+    "nanoid": "^5.1.16",
+    "pixelmatch": "^7.2.0",
+    "pngjs": "^7.0.0",
     "tsup": "^8.5.1",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.62.1",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.9",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=22.0.0"
