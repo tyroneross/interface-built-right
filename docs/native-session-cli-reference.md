@@ -368,3 +368,49 @@ and 32 million decoded pixels. A one-frame budget captures the baseline only.
 Detected triggers have separate events even when no screenshot budget remains.
 Long control-value previews are capped at 256 characters with explicit truncation
 and original-length markers; the complete value remains in the full report.
+
+
+### Bounded native action diffs
+
+Ref actions and simulator `native:cu` replies default to `diffDetail:"summary"`.
+`diffSummary` counts **every** added/removed/updated node, movement and resizing;
+`diff` shows at most three short state/value changes. `omitted` counts changes
+whose detail is saved rather than printed. An empty detail list does not mean
+no change: check `axChanged` and the counts. This only changes presentation;
+full observations still drive verification, stable refs and replay.
+
+`fullReport` retains the complete before/after refs, diff and text. Request the
+complete printed list with `--diff full`. Delivery/verification/failure facts
+and any requested postcondition remain visible. AX frame counts use screen
+coordinates; moving a whole window can change frames without changing layout.
+An AX diff does not measure color, shadows or visual quality.
+
+```sh
+node dist/bin/ibr.js native:session:action SESSION --action click --ref e6 --wait-for planner.horizon --json
+node dist/bin/ibr.js native:session:action SESSION --action click --ref e6 --diff full --json
+node dist/bin/ibr.js compare:images before.png after.png --pixel-threshold 0.02 --json
+```
+
+### Local visual comparison without an LLM
+
+`compare:images` reuses IBR's existing pixel comparison engine. It freezes both
+PNG inputs, saves a diff image and returns pixel counts, changed bounds,
+regional counts and evidence paths. It sends no image arrays, OCR output or
+base64 to the model. Exit 0 means within the stated pixel threshold; exit 1
+means differing pixels; exit 2 means invalid inputs or a tool error. JSON
+errors are on stdout. Different dimensions fail rather than being resized.
+
+`--pixel-threshold` sets per-pixel sensitivity (0 strict, 1 lenient), independently
+of any allowed changed-area percentage. Anti-aliasing is ignored by the current
+engine. The status is **within-threshold**, not proof of exact identity or good
+design. Nonzero counts still fail even when a tiny diff percent rounds to zero.
+Pin viewport, scale, OS/fonts, theme, app focus, animations and test data for
+regressions. A changed pixel measurement alone does not classify a change as
+unexpected or identify its semantic cause. Review the saved artifact as needed.
+
+Use AX/DOM facts for state/text/geometry where available; pixel comparison for
+color/shading/appearance; OCR as a possible text fallback when source semantics
+are absent. No OCR integration was added. IBR's existing mockup matching uses
+luminance SSIM; pixel comparison remains necessary for hue differences that
+preserve luminance. LLM judgment is optional for intent/quality or ambiguous
+changed regions, not required to produce these measurements.

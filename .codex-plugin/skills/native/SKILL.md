@@ -65,3 +65,13 @@ once using `--delivery background` (default) or explicit `--delivery foreground`
 If the effect is unobservable or the daemon response is lost, inspect the UI
 before another action. Do not retry automatically: selection and IME changes may
 be invisible in the AX signature even when the first chord took effect.
+
+## Keep native evidence small
+
+Ref actions and `native:cu` default to bounded diff summaries. Check delivery,
+verification, `postAction`, `axChanged` and `diffSummary`; omitted details remain
+in `fullReport`. Use `--diff full` only when the complete printed diff is needed.
+For appearance, run `compare:images before.png after.png --json` on matched local
+PNGs. This uses pixels without an LLM; counts/bounds and a diff image are saved.
+It measures appearance changes, not intent or quality. OCR is a separate text
+fallback, not a color/shadow/placement validator.
