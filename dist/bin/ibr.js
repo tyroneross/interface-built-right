@@ -3922,7 +3922,7 @@ var init_connection = __esm({
         const timeoutMs = options?.timeoutMs ?? WS_CONNECT_TIMEOUT_MS;
         const started = Date.now();
         const WebSocketImpl = await loadWebSocketCtor();
-        return new Promise((resolve11, reject) => {
+        return new Promise((resolve12, reject) => {
           const ws = new WebSocketImpl(wsUrl);
           let settled2 = false;
           const timer = setTimeout(() => {
@@ -3946,7 +3946,7 @@ var init_connection = __esm({
             ws.addEventListener("message", (event) => this.handleMessage(event));
             ws.addEventListener("close", () => this.handleClose());
             ws.addEventListener("error", () => this.handleClose());
-            resolve11();
+            resolve12();
           };
           const onError = () => {
             if (settled2) return;
@@ -3963,7 +3963,7 @@ var init_connection = __esm({
           throw new Error("Not connected");
         }
         const id = ++this.nextId;
-        return new Promise((resolve11, reject) => {
+        return new Promise((resolve12, reject) => {
           const timer = setTimeout(() => {
             if (this.pending.has(id)) {
               this.pending.delete(id);
@@ -3974,7 +3974,7 @@ var init_connection = __esm({
             }
           }, this.timeoutMs);
           this.pending.set(id, {
-            resolve: resolve11,
+            resolve: resolve12,
             reject,
             timer
           });
@@ -4002,14 +4002,14 @@ var init_connection = __esm({
         }
         if ("id" in data && this.pending.has(data.id)) {
           const id = data.id;
-          const { resolve: resolve11, reject, timer } = this.pending.get(id);
+          const { resolve: resolve12, reject, timer } = this.pending.get(id);
           clearTimeout(timer);
           this.pending.delete(id);
           if (data.error) {
             const err = data.error;
             reject(new Error(`CDP error ${err.code}: ${err.message}`));
           } else {
-            resolve11(data.result);
+            resolve12(data.result);
           }
         } else if ("method" in data) {
           const handlers = this.eventHandlers.get(data.method);
@@ -4059,20 +4059,20 @@ async function findFreePort(maxAttempts = 10) {
     const isFree = await checkPortFree(port);
     if (isFree) return port;
   }
-  return new Promise((resolve11, reject) => {
+  return new Promise((resolve12, reject) => {
     const srv = (0, import_node_net.createServer)();
     srv.listen(0, () => {
       const port = srv.address().port;
-      srv.close(() => resolve11(port));
+      srv.close(() => resolve12(port));
     });
     srv.on("error", reject);
   });
 }
 function checkPortFree(port) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     const srv = (0, import_node_net.createServer)();
-    srv.once("error", () => resolve11(false));
-    srv.listen(port, () => srv.close(() => resolve11(true)));
+    srv.once("error", () => resolve12(false));
+    srv.listen(port, () => srv.close(() => resolve12(true)));
   });
 }
 async function resolveWsEndpoint(cdpUrl) {
@@ -4685,28 +4685,28 @@ ${tail}` : "";
           this.process = null;
           if (!this._exit) {
             let killed = false;
-            await new Promise((resolve11) => {
+            await new Promise((resolve12) => {
               const killTimer = setTimeout(() => {
                 try {
                   proc.kill("SIGKILL");
                 } catch {
                 }
                 killed = true;
-                resolve11();
+                resolve12();
               }, CHROME_EXIT_GRACE_MS);
               proc.once("close", () => {
                 clearTimeout(killTimer);
-                resolve11();
+                resolve12();
               });
               proc.kill("SIGTERM");
             });
             if (killed) {
               if (proc.exitCode === null && proc.signalCode === null) {
-                await new Promise((resolve11) => {
-                  const t = setTimeout(resolve11, CHROME_KILL_WAIT_MS);
+                await new Promise((resolve12) => {
+                  const t = setTimeout(resolve12, CHROME_KILL_WAIT_MS);
                   proc.once("exit", () => {
                     clearTimeout(t);
-                    resolve11();
+                    resolve12();
                   });
                 });
               }
@@ -4833,11 +4833,11 @@ async function debuggerEndpoint(port, timeoutMs) {
   }
 }
 function freePort() {
-  return new Promise((resolve11, reject) => {
+  return new Promise((resolve12, reject) => {
     const srv = (0, import_node_net2.createServer)();
     srv.listen(0, "127.0.0.1", () => {
       const port = srv.address().port;
-      srv.close(() => resolve11(port));
+      srv.close(() => resolve12(port));
     });
     srv.on("error", reject);
   });
@@ -4989,7 +4989,7 @@ var init_shared_browser = __esm({
     LOCK_STALE_MS = 6e4;
     LOCK_WAIT_MS = 3e4;
     DEBUGGER_WAIT_MS = 2e4;
-    sleep = (ms) => new Promise((resolve11) => setTimeout(resolve11, ms));
+    sleep = (ms) => new Promise((resolve12) => setTimeout(resolve12, ms));
     WATCHDOG_SOURCE = `
 const fs = require('node:fs'), path = require('node:path');
 const [dir, chromePidArg, idleArg, profileDir] = process.argv.slice(1);
@@ -6348,12 +6348,12 @@ var init_network = __esm({
        */
       async waitForResponse(predicate, options = {}) {
         const timeout = options.timeout ?? 3e4;
-        return new Promise((resolve11, reject) => {
+        return new Promise((resolve12, reject) => {
           const waiter = {
             predicate,
             resolve: (value) => {
               clearTimeout(timer);
-              resolve11(value);
+              resolve12(value);
             }
           };
           const timer = setTimeout(() => {
@@ -10199,8 +10199,8 @@ var init_driver = __esm({
             totalInteractive: interactive.length
           };
         }
-        const { resolve: resolve11 } = await Promise.resolve().then(() => (init_resolve(), resolve_exports));
-        const result = resolve11({
+        const { resolve: resolve12 } = await Promise.resolve().then(() => (init_resolve(), resolve_exports));
+        const result = resolve12({
           intent: options.role ? `${name} ${options.role}` : name,
           elements: allElements,
           mode: "algorithmic"
@@ -10650,8 +10650,8 @@ var init_driver = __esm({
         if (this.pendingDialog) return void 0;
         let onDialog = () => {
         };
-        const dialogSignal = new Promise((resolve11) => {
-          onDialog = resolve11;
+        const dialogSignal = new Promise((resolve12) => {
+          onDialog = resolve12;
           this.dialogWaiters.add(onDialog);
         });
         try {
@@ -10697,10 +10697,10 @@ var init_driver = __esm({
        */
       async waitForDialog(timeout = 5e3) {
         if (this.pendingDialog) return this.pendingDialog;
-        return new Promise((resolve11, reject) => {
+        return new Promise((resolve12, reject) => {
           const onDialog = () => {
             clearTimeout(timer);
-            resolve11(this.pendingDialog);
+            resolve12(this.pendingDialog);
           };
           const timer = setTimeout(() => {
             this.dialogWaiters.delete(onDialog);
@@ -16310,7 +16310,7 @@ function isRef(value) {
 function cloneIssues(issues) {
   return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
 }
-function isRecursive(inst, stack, resolve11) {
+function isRecursive(inst, stack, resolve12) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -16320,7 +16320,7 @@ function isRecursive(inst, stack, resolve11) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve11);
+      const answer = isRecursive(child, stack, resolve12);
       if (answer > result)
         result = answer;
     }
@@ -16331,7 +16331,7 @@ function isRecursive(inst, stack, resolve11) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve11) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve12) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -16395,7 +16395,7 @@ function isRecursive(inst, stack, resolve11) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve11 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve12 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -38579,7 +38579,7 @@ async function waitForCompletion(outputDir, options = {}) {
     if (options.onProgress) {
       options.onProgress(pending.length);
     }
-    await new Promise((resolve11) => setTimeout(resolve11, pollInterval));
+    await new Promise((resolve12) => setTimeout(resolve12, pollInterval));
   }
   return false;
 }
@@ -38634,7 +38634,7 @@ function rateMetric(value, thresholds) {
 }
 async function measureWebVitals(page) {
   const metrics = await page.evaluate(() => {
-    return new Promise((resolve11) => {
+    return new Promise((resolve12) => {
       const result = {
         LCP: null,
         FID: null,
@@ -38684,7 +38684,7 @@ async function measureWebVitals(page) {
         if (navEntry) {
           result.TTI = navEntry.domInteractive;
         }
-        resolve11(result);
+        resolve12(result);
       }, 3e3);
     });
   });
@@ -39244,11 +39244,11 @@ async function measureApiTiming(page, options = {}) {
   page.on("request", requestHandler);
   page.on("response", responseHandler);
   page.on("requestfailed", requestFailedHandler);
-  await new Promise((resolve11) => {
+  await new Promise((resolve12) => {
     const startWait = Date.now();
     const check2 = () => {
       if (requests.size === 0 || Date.now() - startWait > timeout) {
-        resolve11();
+        resolve12();
         return;
       }
       setTimeout(check2, 100);
@@ -42213,7 +42213,7 @@ async function excludeDomRelatedCollisions(page, result) {
   let related;
   try {
     related = await page.evaluate((input2) => {
-      const resolve11 = (sel) => {
+      const resolve12 = (sel) => {
         try {
           const found = document.querySelectorAll(sel);
           return found.length === 1 ? found[0] : null;
@@ -42222,8 +42222,8 @@ async function excludeDomRelatedCollisions(page, result) {
         }
       };
       return input2.map(([s1, s2]) => {
-        const n1 = resolve11(s1);
-        const n2 = resolve11(s2);
+        const n1 = resolve12(s1);
+        const n2 = resolve12(s2);
         if (!n1 || !n2) return false;
         return n1 === n2 || n1.contains(n2) || n2.contains(n1);
       });
@@ -48877,7 +48877,7 @@ async function bootDevice(udid) {
     return;
   }
   await execFileAsync("xcrun", ["simctl", "boot", udid]);
-  await new Promise((resolve11) => setTimeout(resolve11, 2e3));
+  await new Promise((resolve12) => setTimeout(resolve12, 2e3));
 }
 function formatDevice(device) {
   const runtimeVersion = device.runtime.replace(/^.*SimRuntime\./, "").replace(/-/g, ".");
@@ -49565,7 +49565,7 @@ async function activateMacOSProcess(pid) {
   }
 }
 function sleep2(ms) {
-  return new Promise((resolve11) => setTimeout(resolve11, ms));
+  return new Promise((resolve12) => setTimeout(resolve12, ms));
 }
 function mapMacOSToEnhancedElements(nativeElements, parentPath = "") {
   const enhanced = [];
@@ -50467,7 +50467,7 @@ async function scanNative(options = {}) {
     issues.push({
       category: "structure",
       severity: "error",
-      description: `${device.platform} guest accessibility tree is unreachable from this process. native:scan can only see Simulator.app chrome on Xcode 12+. Use a screenshot-driven workflow, or install IDB and route through \`idb accessibility info\` (planned: XCUITest bundle, see NATIVE_SUPPORT_PROPOSAL.md Phase 2).`
+      description: `${device.platform} guest accessibility tree is unreachable from this process. native:scan can only see Simulator.app chrome on Xcode 12+. Use a screenshot-driven workflow, or install IDB and route through \`idb accessibility info\` (planned: XCUITest bundle).`
     });
   }
   const designSystem = options.outputDir ? await applyDesignSystemCheck(
@@ -50739,14 +50739,14 @@ __export(crop_exports, {
   cropPng: () => cropPng
 });
 function loadPng(path3) {
-  return new Promise((resolve11, reject) => {
+  return new Promise((resolve12, reject) => {
     const png = new import_pngjs4.PNG();
-    (0, import_fs14.createReadStream)(path3).pipe(png).on("parsed", () => resolve11(png)).on("error", reject);
+    (0, import_fs14.createReadStream)(path3).pipe(png).on("parsed", () => resolve12(png)).on("error", reject);
   });
 }
 function writePng(png, path3) {
-  return new Promise((resolve11, reject) => {
-    png.pack().pipe((0, import_fs14.createWriteStream)(path3)).on("finish", resolve11).on("error", reject);
+  return new Promise((resolve12, reject) => {
+    png.pack().pipe((0, import_fs14.createWriteStream)(path3)).on("finish", resolve12).on("error", reject);
   });
 }
 function clamp2(v, lo, hi) {
@@ -50902,7 +50902,7 @@ async function* askStream(url2, question, options = {}) {
     const finding = {
       verdict: "PARTIAL",
       rule: "ask/ios-guest-vision-required",
-      summary: `iOS guest accessibility tree is unreachable from the macOS host (Xcode 12+). Returned the screenshot as evidence \u2014 verify visually whether the answer to "${question}" is satisfied. Path forward for deterministic rules: XCUITest bundle (NATIVE_SUPPORT_PROPOSAL.md Phase 2).`,
+      summary: `iOS guest accessibility tree is unreachable from the macOS host (Xcode 12+). Returned the screenshot as evidence \u2014 verify visually whether the answer to "${question}" is satisfied. Path forward for deterministic rules: XCUITest bundle.`,
       ...nativeScreenshot ? { evidence: { screenshotPath: nativeScreenshot } } : {}
     };
     yield { type: "finding", ...finding };
@@ -51182,7 +51182,7 @@ var init_browser_pool = __esm({
       async acquire() {
         if (this.closed) throw new Error("BrowserPool is closed");
         if (this.inUse) {
-          await new Promise((resolve11) => this.waiters.push(resolve11));
+          await new Promise((resolve12) => this.waiters.push(resolve12));
           if (this.closed) throw new Error("BrowserPool is closed");
         } else {
           this.inUse = true;
@@ -52440,12 +52440,12 @@ var init_daemon = __esm({
         }
       }
       waitForReady() {
-        return new Promise((resolve11, reject) => {
+        return new Promise((resolve12, reject) => {
           const timer = setTimeout(() => {
             this.kill("daemon startup timed out");
             reject(new DaemonError("daemon startup timed out"));
           }, this.startTimeoutMs);
-          this.readyResolver = { resolve: resolve11, reject, timer };
+          this.readyResolver = { resolve: resolve12, reject, timer };
         });
       }
       readyResolver = null;
@@ -52507,13 +52507,13 @@ var init_daemon = __esm({
         const child = this.child;
         if (!child) return Promise.reject(new DaemonError("daemon not started"));
         const id = this.nextId++;
-        return new Promise((resolve11, reject) => {
+        return new Promise((resolve12, reject) => {
           const timer = setTimeout(() => {
             this.pending.delete(id);
             this.kill(`daemon request ${id} timed out`);
             reject(new DaemonError(`daemon request timed out (op=${req.op})`));
           }, this.requestTimeoutMs);
-          this.pending.set(id, { resolve: resolve11, reject, timer });
+          this.pending.set(id, { resolve: resolve12, reject, timer });
           try {
             child.stdin.write(JSON.stringify({ id, ...req }) + "\n");
           } catch (err) {
@@ -52613,7 +52613,7 @@ async function resolveKeystrokeTargetPid(target) {
   return findProcess("com.apple.iphonesimulator");
 }
 function sleep3(ms) {
-  return new Promise((resolve11) => setTimeout(resolve11, ms));
+  return new Promise((resolve12) => setTimeout(resolve12, ms));
 }
 function keystrokeSuccess(chord, method, before, after) {
   return {
@@ -52717,7 +52717,7 @@ var init_keyboard = __esm({
 
 // src/native/lifecycle.ts
 function sleep4(ms) {
-  return new Promise((resolve11) => setTimeout(resolve11, ms));
+  return new Promise((resolve12) => setTimeout(resolve12, ms));
 }
 async function pollUntil(check2, timeoutMs) {
   const started = Date.now();
@@ -52943,7 +52943,7 @@ async function resolveMenuTargetPid(target) {
   return findProcess("com.apple.iphonesimulator");
 }
 function sleep5(ms) {
-  return new Promise((resolve11) => setTimeout(resolve11, ms));
+  return new Promise((resolve12) => setTimeout(resolve12, ms));
 }
 function menuLabel(menuPath) {
   return menuPath.join(" > ");
@@ -53560,7 +53560,7 @@ async function boundedObservation(operation, timeoutMs) {
   }
 }
 function sleep6(ms) {
-  return new Promise((resolve11) => setTimeout(resolve11, ms));
+  return new Promise((resolve12) => setTimeout(resolve12, ms));
 }
 function formatNativeCandidate(candidate) {
   return {
@@ -55381,14 +55381,14 @@ var init_session2 = __esm({
       async stop() {
         if (!this.process) return;
         this.process.kill("SIGTERM");
-        await new Promise((resolve11) => {
+        await new Promise((resolve12) => {
           const timeout = setTimeout(() => {
             this.process?.kill("SIGKILL");
-            resolve11();
+            resolve12();
           }, 2e3);
           this.process.once("exit", () => {
             clearTimeout(timeout);
-            resolve11();
+            resolve12();
           });
         });
         this.process = null;
@@ -55431,12 +55431,12 @@ var init_session2 = __esm({
       async findFreePort() {
         const { createServer: createServer4 } = await import("net");
         for (let p = PORT_RANGE_START; p <= PORT_RANGE_END; p++) {
-          const available = await new Promise((resolve11) => {
+          const available = await new Promise((resolve12) => {
             const server = createServer4();
-            server.once("error", () => resolve11(false));
+            server.once("error", () => resolve12(false));
             server.once("listening", () => {
               server.close();
-              resolve11(true);
+              resolve12(true);
             });
             server.listen(p, "127.0.0.1");
           });
@@ -56349,7 +56349,7 @@ function parseCookiePairs(pairs, defaultUrl) {
   return out;
 }
 function parseCookieJar(path3, defaultUrl) {
-  const raw = (0, import_node_fs4.readFileSync)(path3, "utf8");
+  const raw = (0, import_node_fs5.readFileSync)(path3, "utf8");
   let parsed;
   try {
     parsed = JSON.parse(raw);
@@ -56396,11 +56396,11 @@ function resolveCookies(options, defaultUrl) {
   if (options.cookie) out.push(...parseCookiePairs(options.cookie, defaultUrl));
   return out;
 }
-var import_node_fs4;
+var import_node_fs5;
 var init_cookie_parser = __esm({
   "src/bin/cookie-parser.ts"() {
     "use strict";
-    import_node_fs4 = require("fs");
+    import_node_fs5 = require("fs");
   }
 });
 
@@ -56769,19 +56769,19 @@ function escapeForInlineStyle(css) {
   return css.replace(/<\/style/gi, "<\\/style");
 }
 function readRequired(path3, label2) {
-  if (!(0, import_node_fs5.existsSync)(path3)) {
+  if (!(0, import_node_fs6.existsSync)(path3)) {
     throw new Error(`${label2} not found: ${path3}`);
   }
-  return (0, import_node_fs5.readFileSync)(path3, "utf8");
+  return (0, import_node_fs6.readFileSync)(path3, "utf8");
 }
 function resolvePluginPaths(pluginPath) {
-  const abs = (0, import_node_path10.isAbsolute)(pluginPath) ? pluginPath : (0, import_node_path10.resolve)(process.cwd(), pluginPath);
+  const abs = (0, import_node_path11.isAbsolute)(pluginPath) ? pluginPath : (0, import_node_path11.resolve)(process.cwd(), pluginPath);
   if (abs.endsWith(".js")) {
     return { bundlePath: abs };
   }
-  const bundlePath = (0, import_node_path10.join)(abs, "main.js");
-  const stylesPath = (0, import_node_path10.join)(abs, "styles.css");
-  return { bundlePath, stylesPath: (0, import_node_fs5.existsSync)(stylesPath) ? stylesPath : void 0 };
+  const bundlePath = (0, import_node_path11.join)(abs, "main.js");
+  const stylesPath = (0, import_node_path11.join)(abs, "styles.css");
+  return { bundlePath, stylesPath: (0, import_node_fs6.existsSync)(stylesPath) ? stylesPath : void 0 };
 }
 function buildMountScript(input2) {
   const viewStateJson = JSON.stringify(input2.viewState ?? {});
@@ -56932,12 +56932,12 @@ ${escapeForInlineStyle(input2.extraCss)}
 </html>
 `;
 }
-var import_node_fs5, import_node_path10, OBSIDIAN_BODY_CLASSES, APPROXIMATE_BASELINE_CSS, MINIMAL_RESET_CSS;
+var import_node_fs6, import_node_path11, OBSIDIAN_BODY_CLASSES, APPROXIMATE_BASELINE_CSS, MINIMAL_RESET_CSS;
 var init_harness = __esm({
   "src/obsidian/harness.ts"() {
     "use strict";
-    import_node_fs5 = require("fs");
-    import_node_path10 = require("path");
+    import_node_fs6 = require("fs");
+    import_node_path11 = require("path");
     init_stub();
     OBSIDIAN_BODY_CLASSES = "mod-macos is-focused";
     APPROXIMATE_BASELINE_CSS = `/* Obsidian-ish baseline \u2014 APPROXIMATION.
@@ -57004,25 +57004,25 @@ function isDirectory(node2) {
   return typeof node2.files === "object";
 }
 function readAsarHeader(asarPath) {
-  const fd = (0, import_node_fs6.openSync)(asarPath, "r");
+  const fd = (0, import_node_fs7.openSync)(asarPath, "r");
   try {
     const preamble = Buffer.alloc(ASAR_PREAMBLE_BYTES);
-    const preambleRead = (0, import_node_fs6.readSync)(fd, preamble, 0, ASAR_PREAMBLE_BYTES, 0);
+    const preambleRead = (0, import_node_fs7.readSync)(fd, preamble, 0, ASAR_PREAMBLE_BYTES, 0);
     if (preambleRead < ASAR_PREAMBLE_BYTES) {
       throw new Error(`archive is shorter than an asar preamble (${preambleRead} bytes)`);
     }
     const headerSize = preamble.readUInt32LE(4);
     const jsonLen = preamble.readUInt32LE(12);
-    const archiveBytes = (0, import_node_fs6.statSync)(asarPath).size;
+    const archiveBytes = (0, import_node_fs7.statSync)(asarPath).size;
     if (jsonLen === 0 || jsonLen > headerSize || ASAR_PREAMBLE_BYTES + jsonLen > archiveBytes) {
       throw new Error(`implausible asar header (headerSize=${headerSize}, jsonLen=${jsonLen})`);
     }
     const json2 = Buffer.alloc(jsonLen);
-    (0, import_node_fs6.readSync)(fd, json2, 0, jsonLen, ASAR_PREAMBLE_BYTES);
+    (0, import_node_fs7.readSync)(fd, json2, 0, jsonLen, ASAR_PREAMBLE_BYTES);
     const header = JSON.parse(json2.toString("utf8"));
     return { header, dataOffset: 8 + headerSize, headerSize };
   } finally {
-    (0, import_node_fs6.closeSync)(fd);
+    (0, import_node_fs7.closeSync)(fd);
   }
 }
 function readAsarEntry(asarPath, entryPath) {
@@ -57039,31 +57039,31 @@ function readAsarEntry(asarPath, entryPath) {
   const size = Number(node2.size);
   const offset = Number(node2.offset);
   if (!Number.isFinite(size) || !Number.isFinite(offset) || size < 0) return null;
-  const fd = (0, import_node_fs6.openSync)(asarPath, "r");
+  const fd = (0, import_node_fs7.openSync)(asarPath, "r");
   try {
     const buf = Buffer.alloc(size);
-    const read = (0, import_node_fs6.readSync)(fd, buf, 0, size, dataOffset + offset);
+    const read = (0, import_node_fs7.readSync)(fd, buf, 0, size, dataOffset + offset);
     if (read !== size) {
       throw new Error(`short read on ${entryPath}: wanted ${size} bytes, got ${read}`);
     }
     return buf;
   } finally {
-    (0, import_node_fs6.closeSync)(fd);
+    (0, import_node_fs7.closeSync)(fd);
   }
 }
 function obsidianAsarCandidates(platform = process.platform, env = process.env, home = (0, import_node_os3.homedir)()) {
   if (platform === "darwin") {
     return [
       "/Applications/Obsidian.app/Contents/Resources/obsidian.asar",
-      (0, import_node_path11.join)(home, "Applications/Obsidian.app/Contents/Resources/obsidian.asar")
+      (0, import_node_path12.join)(home, "Applications/Obsidian.app/Contents/Resources/obsidian.asar")
     ];
   }
   if (platform === "win32") {
-    const localAppData = env.LOCALAPPDATA ?? (0, import_node_path11.join)(home, "AppData/Local");
+    const localAppData = env.LOCALAPPDATA ?? (0, import_node_path12.join)(home, "AppData/Local");
     const programFiles = env.ProgramFiles ?? "C:\\Program Files";
     return [
-      (0, import_node_path11.join)(localAppData, "Obsidian/resources/obsidian.asar"),
-      (0, import_node_path11.join)(programFiles, "Obsidian/resources/obsidian.asar")
+      (0, import_node_path12.join)(localAppData, "Obsidian/resources/obsidian.asar"),
+      (0, import_node_path12.join)(programFiles, "Obsidian/resources/obsidian.asar")
     ];
   }
   return [
@@ -57071,27 +57071,27 @@ function obsidianAsarCandidates(platform = process.platform, env = process.env, 
     "/usr/lib/obsidian/resources/obsidian.asar",
     "/usr/share/obsidian/resources/obsidian.asar",
     "/var/lib/flatpak/app/md.obsidian.Obsidian/current/active/files/obsidian/resources/obsidian.asar",
-    (0, import_node_path11.join)(home, ".local/share/flatpak/app/md.obsidian.Obsidian/current/active/files/obsidian/resources/obsidian.asar"),
-    (0, import_node_path11.join)(home, "Applications/squashfs-root/resources/obsidian.asar"),
-    (0, import_node_path11.join)(home, ".local/share/obsidian/resources/obsidian.asar"),
-    (0, import_node_path11.join)(home, "squashfs-root/resources/obsidian.asar")
+    (0, import_node_path12.join)(home, ".local/share/flatpak/app/md.obsidian.Obsidian/current/active/files/obsidian/resources/obsidian.asar"),
+    (0, import_node_path12.join)(home, "Applications/squashfs-root/resources/obsidian.asar"),
+    (0, import_node_path12.join)(home, ".local/share/obsidian/resources/obsidian.asar"),
+    (0, import_node_path12.join)(home, "squashfs-root/resources/obsidian.asar")
   ];
 }
 function findObsidianAsar(platform = process.platform, env = process.env, home = (0, import_node_os3.homedir)()) {
   for (const candidate of obsidianAsarCandidates(platform, env, home)) {
-    if ((0, import_node_fs6.existsSync)(candidate)) return candidate;
+    if ((0, import_node_fs7.existsSync)(candidate)) return candidate;
   }
   return null;
 }
 function appCssCacheDir(platform = process.platform, env = process.env, home = (0, import_node_os3.homedir)()) {
-  if (platform === "darwin") return (0, import_node_path11.join)(home, "Library/Caches/ibr/obsidian");
+  if (platform === "darwin") return (0, import_node_path12.join)(home, "Library/Caches/ibr/obsidian");
   if (platform === "win32") {
-    return (0, import_node_path11.join)(env.LOCALAPPDATA ?? (0, import_node_path11.join)(home, "AppData/Local"), "ibr/Cache/obsidian");
+    return (0, import_node_path12.join)(env.LOCALAPPDATA ?? (0, import_node_path12.join)(home, "AppData/Local"), "ibr/Cache/obsidian");
   }
-  return (0, import_node_path11.join)(env.XDG_CACHE_HOME ?? (0, import_node_path11.join)(home, ".cache"), "ibr/obsidian");
+  return (0, import_node_path12.join)(env.XDG_CACHE_HOME ?? (0, import_node_path12.join)(home, ".cache"), "ibr/obsidian");
 }
 function appCssCacheKey(asarPath) {
-  const st = (0, import_node_fs6.statSync)(asarPath);
+  const st = (0, import_node_fs7.statSync)(asarPath);
   return `app-css-${st.size}-${Math.round(st.mtimeMs)}.css`;
 }
 function resolveObsidianAppCss(options = {}) {
@@ -57100,9 +57100,9 @@ function resolveObsidianAppCss(options = {}) {
   try {
     const explicit = options.path ?? env[APP_CSS_ENV_VAR];
     if (explicit) {
-      if (!(0, import_node_fs6.existsSync)(explicit)) return null;
+      if (!(0, import_node_fs7.existsSync)(explicit)) return null;
       if (explicit.endsWith(".asar")) return fromAsar(explicit, options, platform, env);
-      const css = (0, import_node_fs6.readFileSync)(explicit, "utf8");
+      const css = (0, import_node_fs7.readFileSync)(explicit, "utf8");
       return { css, source: explicit, bytes: Buffer.byteLength(css), cached: false };
     }
     const asarPath = findObsidianAsar(platform, env);
@@ -57118,9 +57118,9 @@ function fromAsar(asarPath, options, platform, env) {
   let cachePath;
   if (useCache) {
     try {
-      cachePath = (0, import_node_path11.join)(cacheDir, appCssCacheKey(asarPath));
-      if ((0, import_node_fs6.existsSync)(cachePath)) {
-        const css2 = (0, import_node_fs6.readFileSync)(cachePath, "utf8");
+      cachePath = (0, import_node_path12.join)(cacheDir, appCssCacheKey(asarPath));
+      if ((0, import_node_fs7.existsSync)(cachePath)) {
+        const css2 = (0, import_node_fs7.readFileSync)(cachePath, "utf8");
         if (css2.length > 0) {
           return { css: css2, source: asarPath, bytes: Buffer.byteLength(css2), cached: true };
         }
@@ -57134,20 +57134,20 @@ function fromAsar(asarPath, options, platform, env) {
   const css = buf.toString("utf8");
   if (cachePath) {
     try {
-      (0, import_node_fs6.mkdirSync)((0, import_node_path11.dirname)(cachePath), { recursive: true });
-      (0, import_node_fs6.writeFileSync)(cachePath, css, "utf8");
+      (0, import_node_fs7.mkdirSync)((0, import_node_path12.dirname)(cachePath), { recursive: true });
+      (0, import_node_fs7.writeFileSync)(cachePath, css, "utf8");
     } catch {
     }
   }
   return { css, source: asarPath, bytes: buf.length, cached: false };
 }
-var import_node_fs6, import_node_os3, import_node_path11, APP_CSS_ENTRY, APP_CSS_ENV_VAR, ASAR_PREAMBLE_BYTES;
+var import_node_fs7, import_node_os3, import_node_path12, APP_CSS_ENTRY, APP_CSS_ENV_VAR, ASAR_PREAMBLE_BYTES;
 var init_app_css = __esm({
   "src/obsidian/app-css.ts"() {
     "use strict";
-    import_node_fs6 = require("fs");
+    import_node_fs7 = require("fs");
     import_node_os3 = require("os");
-    import_node_path11 = require("path");
+    import_node_path12 = require("path");
     APP_CSS_ENTRY = "app.css";
     APP_CSS_ENV_VAR = "IBR_OBSIDIAN_APP_CSS";
     ASAR_PREAMBLE_BYTES = 16;
@@ -57222,10 +57222,10 @@ function inferMobile(explicit, viewport) {
 function loadViewState(options) {
   const fromFile = {};
   if (options.viewStatePath) {
-    if (!(0, import_node_fs7.existsSync)(options.viewStatePath)) {
+    if (!(0, import_node_fs8.existsSync)(options.viewStatePath)) {
       throw new Error(`view state file not found: ${options.viewStatePath}`);
     }
-    Object.assign(fromFile, JSON.parse((0, import_node_fs7.readFileSync)(options.viewStatePath, "utf8")));
+    Object.assign(fromFile, JSON.parse((0, import_node_fs8.readFileSync)(options.viewStatePath, "utf8")));
   }
   return { ...fromFile, ...options.viewState ?? {} };
 }
@@ -57250,8 +57250,8 @@ async function scanObsidian(options) {
     appCss: appCss.css
   };
   const html = generateHarness(harnessInput);
-  const harnessPath = options.harnessOut ?? (0, import_node_path12.join)((0, import_node_fs7.mkdtempSync)((0, import_node_path12.join)((0, import_node_os4.tmpdir)(), "ibr-obsidian-")), "harness.html");
-  (0, import_node_fs7.writeFileSync)(harnessPath, html, "utf8");
+  const harnessPath = options.harnessOut ?? (0, import_node_path13.join)((0, import_node_fs8.mkdtempSync)((0, import_node_path13.join)((0, import_node_os4.tmpdir)(), "ibr-obsidian-")), "harness.html");
+  (0, import_node_fs8.writeFileSync)(harnessPath, html, "utf8");
   const server = await serveHarness(html);
   try {
     const mountTimeout = options.mountTimeout ?? DEFAULT_MOUNT_TIMEOUT_MS;
@@ -57371,12 +57371,12 @@ function formatObsidianScanResult(result) {
   }
   return lines.join("\n");
 }
-var import_node_fs7, import_node_path12, import_node_os4, MOBILE_WIDTH_CEILING, HARNESS_ERROR_PREFIXES, MOUNT_SELECTOR, DEFAULT_MOUNT_TIMEOUT_MS, LAYOUT_OVERFLOW_PROBE, APP_CSS_FIDELITY_PREFIX;
+var import_node_fs8, import_node_path13, import_node_os4, MOBILE_WIDTH_CEILING, HARNESS_ERROR_PREFIXES, MOUNT_SELECTOR, DEFAULT_MOUNT_TIMEOUT_MS, LAYOUT_OVERFLOW_PROBE, APP_CSS_FIDELITY_PREFIX;
 var init_scan3 = __esm({
   "src/obsidian/scan.ts"() {
     "use strict";
-    import_node_fs7 = require("fs");
-    import_node_path12 = require("path");
+    import_node_fs8 = require("fs");
+    import_node_path13 = require("path");
     import_node_os4 = require("os");
     init_scan();
     init_schemas3();
@@ -57548,7 +57548,7 @@ async function inspectBrowserServer(outputDir) {
     if (state.chromePid && pidAlive2(state.chromePid)) {
       return {
         status: "unreachable",
-        reason: `Chrome pid ${state.chromePid} is alive but ${probeUrl} did not answer: ${detail}. Leaving it running \u2014 close it explicitly with: npx ibr session:close all`,
+        reason: `Chrome pid ${state.chromePid} is alive but ${probeUrl} did not answer: ${detail}. Leaving it running \u2014 close it explicitly with: ibr session:close all`,
         state
       };
     }
@@ -57878,7 +57878,7 @@ var init_browser_server = __esm({
     lastStopReport = null;
     OWNER_STOP_WAIT_MS = 1e4;
     KILL_WAIT_MS = 2e3;
-    sleep8 = (ms) => new Promise((resolve11) => setTimeout(resolve11, ms));
+    sleep8 = (ms) => new Promise((resolve12) => setTimeout(resolve12, ms));
     PersistentSession = class _PersistentSession {
       driver;
       page;
@@ -57913,7 +57913,7 @@ var init_browser_server = __esm({
           const why = lastBrowserServerFailure();
           throw new Error(
             "No browser server running.\n" + (why ? `Reason: ${why}
-` : "") + "Start one with: npx ibr session:start <url>\nThe first session:start launches the server and keeps it alive."
+` : "") + "Start one with: ibr session:start <url>\nThe first session:start launches the server and keeps it alive."
           );
         }
         const sessionId = `live_${nanoid3(10)}`;
@@ -57989,7 +57989,7 @@ var init_browser_server = __esm({
           throw new Error(
             `Session ${sessionId} exists on disk but its browser could not be attached.
 ` + (why ? `Reason: ${why}
-` : "") + "The browser server is gone or unresponsive. Close it and start again:\n  npx ibr session:close all\n  npx ibr session:start <url>"
+` : "") + "The browser server is gone or unresponsive. Close it and start again:\n  ibr session:close all\n  ibr session:start <url>"
           );
         }
         const page = new CompatPage(driver3);
@@ -70598,6 +70598,77 @@ function formatDiff(d) {
     `(${d.unchanged} unchanged)`
   ].join("\n");
 }
+function summarizeDiff(d, before, limit = 3) {
+  const boundedValue = (value) => {
+    const encoded = JSON.stringify(value) ?? "unset";
+    return encoded.length > 80 ? `${encoded.slice(0, 65)}...[truncated]` : encoded;
+  };
+  const prior = new Map(before.map((e) => [e.ref, e]));
+  let moved = 0, resized = 0;
+  const details = [];
+  for (const entry of d.updated) {
+    const old = prior.get(entry.ref);
+    if (!old) continue;
+    if (old.frame && entry.frame) {
+      if (old.frame[0] !== entry.frame[0] || old.frame[1] !== entry.frame[1]) moved++;
+      if (old.frame[2] !== entry.frame[2] || old.frame[3] !== entry.frame[3]) resized++;
+    }
+    const changes = [];
+    for (const key of ["selected", "enabled", "selectionSettable", "value"]) {
+      if (JSON.stringify(old[key]) === JSON.stringify(entry[key])) continue;
+      changes.push(`${key}=${boundedValue(entry[key])}`);
+    }
+    if (changes.length && details.length < limit) {
+      const name = entry.label || entry.identifier;
+      details.push(`~ ${entry.ref} ${entry.role.replace(/^AX/, "").slice(0, 40)}${name ? ` ${JSON.stringify(name.slice(0, 40))}` : ""} ${changes.join(" ")}`);
+    }
+  }
+  const controlRoles = /* @__PURE__ */ new Set([
+    "Button",
+    "Link",
+    "Row",
+    "OutlineRow",
+    "TextField",
+    "TextArea",
+    "SecureTextField",
+    "CheckBox",
+    "RadioButton",
+    "Switch",
+    "Slider",
+    "PopUpButton",
+    "ComboBox",
+    "Tab",
+    "MenuItem",
+    "DisclosureTriangle"
+  ]);
+  const controls = d.added.filter((e) => (e.label || e.identifier) && controlRoles.has(e.role.replace(/^AX/, "")));
+  const nextControls = controls.slice(0, 12).map((e) => {
+    const name = e.label || e.identifier;
+    return `${e.ref} ${e.role.replace(/^AX/, "")} ${JSON.stringify(name.slice(0, 60))}${e.selected != null ? ` selected=${e.selected}` : ""}${e.value != null && e.value !== e.label ? ` value=${boundedValue(e.value)}` : ""}${e.selectionSettable === true ? " selectable" : e.enabled === false ? " disabled" : ""}`;
+  });
+  const changed = d.added.length + d.removed.length + d.updated.length;
+  if (changed <= limit) {
+    for (const entry of d.added) {
+      if (controls.includes(entry)) continue;
+      const line = formatRefLine(entry);
+      if (line.length <= 160) details.push(`+ ${line}`);
+    }
+  }
+  const summary = {
+    added: d.added.length,
+    removed: d.removed.length,
+    updated: d.updated.length,
+    unchanged: d.unchanged,
+    moved,
+    resized,
+    shown: details.length + nextControls.length,
+    omitted: changed - details.length - nextControls.length,
+    nextControlsOmitted: controls.length - nextControls.length
+  };
+  const lines = changed ? details : [`no AX change (${d.unchanged} unchanged)`];
+  const text = changed ? `AX changes: +${summary.added} -${summary.removed} ~${summary.updated}; ${summary.omitted} details saved` : lines[0];
+  return { summary, lines, nextControls, text };
+}
 function refsPath(dir, sessionId) {
   return (0, import_path28.join)(dir, `${sessionId}.refs.json`);
 }
@@ -71376,10 +71447,23 @@ function compactRead(sessionId, payload, dir, scope) {
   };
 }
 var ELEMENT_ACTIONS = /* @__PURE__ */ new Set(["click", "press", "fill", "type", "focus", "showMenu", "increment", "decrement", "confirm", "cancel", "scroll", "scrollToVisible", "check", "select"]);
+function presentDiff(d, before, text, detail = "summary") {
+  const { summary, lines, nextControls, text: heading } = summarizeDiff(d, before);
+  if (detail === "full") {
+    const diffSummary = { ...summary, shown: summary.shown + summary.omitted, omitted: 0, nextControlsOmitted: 0 };
+    return { json: { diffDetail: detail, diffSummary, diff: text.split("\n") }, text };
+  }
+  return {
+    json: { diffDetail: detail, diffSummary: summary, diff: lines, nextControls },
+    text: heading === lines[0] ? heading : [heading, ...lines, ...nextControls].join("\n")
+  };
+}
 async function handleAction(opts, deps = defaultCliDeps()) {
   const stored = deps.readSession(opts.sessionId);
   if (!stored) return sessionNotFound(opts.sessionId);
   if (opts.format && !["full", "compact"].includes(opts.format)) return invalidTarget("Use --format full or compact.");
+  if (opts.diff !== void 0 && !["summary", "full"].includes(opts.diff)) return invalidTarget("Use --diff summary or full.");
+  if (opts.diff && !opts.ref) return invalidTarget("--diff requires --ref.");
   if (opts.observe && (stored.type !== "macos" || !ELEMENT_ACTIONS.has(opts.action) || opts.ref)) {
     return invalidTarget("--observe requires a macOS element action without --ref.");
   }
@@ -71534,20 +71618,22 @@ not recorded: ${recordError}` : "";
       ));
     }
     const after = observation;
+    const complete = Array.isArray(after.elements) && !(typeof after.totalElements === "number" && after.elements.length < after.totalElements);
+    const afterRefs = complete ? assignRefs(elementsOf(after), beforeRefs) : void 0;
+    const d = afterRefs && diffRefs(beforeRefs, afterRefs);
+    const diff = d && formatDiff(d);
     let fullReport;
     try {
-      fullReport = await saveNativeReport({ action: payload, before: beforeRefs, after, observedAt: (/* @__PURE__ */ new Date()).toISOString() }, refsDir);
+      fullReport = await saveNativeReport({ action: payload, before: beforeRefs, after, afterRefs, diff: d, diffText: diff, observedAt: (/* @__PURE__ */ new Date()).toISOString() }, refsDir);
     } catch (error62) {
       return actionFailed(`Action delivered; evidence could not be saved: ${String(error62)}`, { sessionId: opts.sessionId, ...payload });
     }
-    const afterRefs = assignRefs(elementsOf(after), beforeRefs);
-    if (!Array.isArray(after.elements) || typeof after.totalElements === "number" && after.elements.length < after.totalElements) {
+    if (!afterRefs || !d || !diff) {
       return actionFailed("Action delivered; incomplete observation cannot reconcile refs.", { sessionId: opts.sessionId, ...payload, actionDelivered: true, refReconciliation: "rejected-partial", fullReport });
     }
-    const d = diffRefs(beforeRefs, afterRefs);
-    const diff = formatDiff(d);
     saveRefs(refsDir, opts.sessionId, afterRefs, JSON.stringify(stored));
     const { observation: _snapshot, elements: _elements, ...validation } = postAction ?? {};
+    const presentation = presentDiff(d, beforeRefs, diff, opts.diff);
     return {
       exitCode: EXIT_OK,
       json: {
@@ -71561,11 +71647,12 @@ not recorded: ${recordError}` : "";
         axChanged: d.added.length + d.removed.length + d.updated.length > 0,
         postAction: validation,
         fullReport,
-        diff: diff.split("\n"),
+        ...presentation.json,
         recorded
       },
       text: `\u2713 ${opts.action} ${opts.ref}
-${diff}${recNote}`
+${presentation.text}
+Full evidence: ${fullReport}${recNote}`
     };
   }
   return {
@@ -71577,6 +71664,7 @@ ${diff}${recNote}`
 var SETTLE_MAX_READS = 5;
 var SETTLE_INTERVAL_MS = 250;
 async function handleComputerUse(opts, deps = defaultCliDeps()) {
+  if (opts.diff !== void 0 && !["summary", "full"].includes(opts.diff)) return invalidTarget("Use --diff summary or full.");
   const stored = deps.readSession(opts.sessionId);
   if (!stored) return sessionNotFound(opts.sessionId);
   if (stored.type !== "simulator" || !stored.device) {
@@ -71623,6 +71711,12 @@ async function handleComputerUse(opts, deps = defaultCliDeps()) {
   const d = diffRefs(before, after);
   const diff = formatDiff(d);
   if (d.added.length + d.removed.length + d.updated.length === 0) return actionFailed("Action delivered; no observable AX effect verified.", { sessionId: opts.sessionId, actionDelivered: true, verificationPassed: false, axChanged: false, diff: diff.split("\n") });
+  let fullReport;
+  try {
+    fullReport = writeFullPayload(refsDir, opts.sessionId, "action", { action: action.kind, before, after, diff: d, diffText: diff });
+  } catch (error62) {
+    return actionFailed(`Action delivered; evidence could not be saved: ${String(error62)}`, { sessionId: opts.sessionId, actionDelivered: true, verificationPassed: true });
+  }
   if (res.success && recordStep && opts.record) {
     try {
       recorded = appendReplayStep(opts.record, recordStep);
@@ -71633,6 +71727,7 @@ async function handleComputerUse(opts, deps = defaultCliDeps()) {
   const recNote = recorded ? `
 recorded step ${recorded} -> ${opts.record}` : recordError ? `
 not recorded: ${recordError}` : "";
+  const presentation = presentDiff(d, before, diff, opts.diff);
   return {
     exitCode: EXIT_OK,
     json: {
@@ -71641,13 +71736,15 @@ not recorded: ${recordError}` : "";
       sessionId: opts.sessionId,
       action: action.kind,
       actionDelivered: true,
-      verificationPassed: d.added.length + d.removed.length + d.updated.length > 0,
-      axChanged: d.added.length + d.removed.length + d.updated.length > 0,
-      diff: diff.split("\n"),
+      verificationPassed: true,
+      axChanged: true,
+      ...presentation.json,
+      fullReport,
       recorded
     },
     text: `\u2713 ${action.kind}
-${diff}${recNote}`
+${presentation.text}
+Full evidence: ${fullReport}${recNote}`
   };
 }
 async function handleReplay(opts, deps = defaultCliDeps(), replayDeps) {
@@ -71768,12 +71865,13 @@ function registerNativeSessionCommands(program3) {
     const result = await handleRead({ sessionId, what: opts.what, limit: opts.limit === void 0 ? void 0 : Number(opts.limit), format: opts.format });
     emit(result, opts.json);
   });
-  program3.command("native:session:action <sessionId>").description("Perform a native session action by accessible name (CLI parity for native_session_action)").requiredOption("--action <kind>", "click|press|fill|type|focus|showMenu|increment|decrement|confirm|cancel|scroll|scrollToVisible|check|select|drag|keystroke|app|menuPath|resizeWindow").option("--target <name>", "Accessible name / AX identifier / description / value to target").option("--ref <eN>", "Short ref from `native:session:read --what refs`; prints only the AX diff after acting").option("--value <text>", "Text for fill/type actions").option("--role <role>", "Optional role filter").option("--wait-for <name>", "Expected post-action target to poll for; failing to settle is a non-zero exit").option("--wait-timeout-ms <n>", "Post-action settle timeout in ms, clamped 0..5000").option("--chord <chord>", "Keyboard chord for the 'keystroke' action, e.g. 'Meta+n'").option("--delivery <mode>", "Keyboard delivery: background (default) or explicit foreground; never retries").option("--width <points>", "Requested outer window width for resizeWindow, 1..16384 points").option("--height <points>", "Requested outer window height for resizeWindow, 1..16384 points").option("--window-title <title>", "Exact unique AXWindow title; omission requires exactly one window").option("--op <op>", "App lifecycle op for the 'app' action: launch|switch|quit").option("--app <name>", "App name/bundle id for the 'app' action's lifecycle op").option("--menu-path <items>", "Comma-separated AXMenu titles for the 'menuPath' action, e.g. 'File,New Window'").option("--record <file>", "Append the resolved step to a replay file (macOS element actions); re-run with native:replay").option("--observe", "Return the exact validated post-action snapshot; saves complete evidence").option("--format <mode>", "full or compact (compact requires --observe)", "full").option("--json", "Emit structured JSON to stdout").action(async (sessionId, opts) => {
+  program3.command("native:session:action <sessionId>").description("Perform a native session action by accessible name (CLI parity for native_session_action)").requiredOption("--action <kind>", "click|press|fill|type|focus|showMenu|increment|decrement|confirm|cancel|scroll|scrollToVisible|check|select|drag|keystroke|app|menuPath|resizeWindow").option("--target <name>", "Accessible name / AX identifier / description / value to target").option("--ref <eN>", "Short ref from `native:session:read --what refs`; returns a bounded change summary and saved full evidence").option("--diff <detail>", "Ref diff detail: summary (default) or full").option("--value <text>", "Text for fill/type actions").option("--role <role>", "Optional role filter").option("--wait-for <name>", "Expected post-action target to poll for; failing to settle is a non-zero exit").option("--wait-timeout-ms <n>", "Post-action settle timeout in ms, clamped 0..5000").option("--chord <chord>", "Keyboard chord for the 'keystroke' action, e.g. 'Meta+n'").option("--delivery <mode>", "Keyboard delivery: background (default) or explicit foreground; never retries").option("--width <points>", "Requested outer window width for resizeWindow, 1..16384 points").option("--height <points>", "Requested outer window height for resizeWindow, 1..16384 points").option("--window-title <title>", "Exact unique AXWindow title; omission requires exactly one window").option("--op <op>", "App lifecycle op for the 'app' action: launch|switch|quit").option("--app <name>", "App name/bundle id for the 'app' action's lifecycle op").option("--menu-path <items>", "Comma-separated AXMenu titles for the 'menuPath' action, e.g. 'File,New Window'").option("--record <file>", "Append the resolved step to a replay file (macOS element actions); re-run with native:replay").option("--observe", "Return the exact validated post-action snapshot; saves complete evidence").option("--format <mode>", "full or compact (compact requires --observe)", "full").option("--json", "Emit structured JSON to stdout").action(async (sessionId, opts) => {
     const result = await handleAction({
       sessionId,
       action: opts.action,
       observe: opts.observe,
       format: opts.format,
+      diff: opts.diff,
       target: opts.target,
       value: opts.value,
       role: opts.role,
@@ -71792,8 +71890,8 @@ function registerNativeSessionCommands(program3) {
     });
     emit(result, opts.json);
   });
-  program3.command("native:cu <sessionId> <actionJson>").description('Computer-use action on a simulator session. Accepts Anthropic ({"action":"left_click","coordinate":[x,y]}) or OpenAI ({"type":"click","x":1,"y":2}) JSON; prints the AX diff, screenshots as a file path').option("--record <file>", "Append click steps to a replay file; re-run with native:replay").option("--json", "Emit structured JSON to stdout").action(async (sessionId, actionJson, opts) => {
-    emit(await handleComputerUse({ sessionId, actionJson, record: opts.record }), opts.json);
+  program3.command("native:cu <sessionId> <actionJson>").description('Computer-use action on a simulator session. Accepts Anthropic ({"action":"left_click","coordinate":[x,y]}) or OpenAI ({"type":"click","x":1,"y":2}) JSON; prints the AX diff, screenshots as a file path').option("--record <file>", "Append click steps to a replay file; re-run with native:replay").option("--diff <detail>", "AX diff detail: summary (default) or full").option("--json", "Emit structured JSON to stdout").action(async (sessionId, actionJson, opts) => {
+    emit(await handleComputerUse({ sessionId, actionJson, record: opts.record, diff: opts.diff }), opts.json);
   });
   program3.command("native:replay <file>").description("Replay a recorded native flow without a model: acts on recorded paths/points, re-resolves only steps whose target moved, and reports which steps healed").requiredOption("--session <id>", "Native session to replay against (native:session:start)").option("--json", "Emit structured JSON to stdout").action(async (file2, opts) => {
     emit(await handleReplay({ sessionId: opts.session, file: file2 }), opts.json);
@@ -71969,12 +72067,23 @@ var GUIDE_JOBS = [
     check: "Read .verdict and the findings. ISSUES still exits 0; only FAIL exits 1. Exit 2 means the page was not scanned."
   },
   {
-    id: "ask-page",
-    job: "Answer one question about a page: touch targets, signal-to-noise, or design-token compliance",
-    commands: ['ibr ask <url> "is the touch-target compliant"'],
+    id: "see-page",
+    job: "Look at a web page as an image",
+    commands: [
+      "ibr screenshot <url> page.png",
+      'ibr screenshot <url> card.png --selector "<css>"'
+    ],
     effect: "Opens its own headless page.",
     needs: CHROME,
-    check: "UNCERTAIN means the question is outside the supported set. Use audit-page instead."
+    check: "Open the printed PNG path to see it. An image cannot prove a control works; use audit-page for that."
+  },
+  {
+    id: "ask-page",
+    job: "Answer one question about a page: touch targets, signal-to-noise, or design-token compliance",
+    commands: ['ibr ask <url> "is the touch-target compliant"', 'ibr -v mobile ask <url> "do status indicators follow signal-to-noise"'],
+    effect: "Opens its own headless page.",
+    needs: CHROME,
+    check: "UNCERTAIN, which exits 0, means the question is outside the supported set. Use audit-page instead."
   },
   {
     id: "operate-page",
@@ -71982,14 +72091,16 @@ var GUIDE_JOBS = [
     commands: [
       "ibr observe <url>",
       'ibr interact <url> --action click --target "<accessible name>"',
+      'ibr test-interact <url> --action "click:button:Submit" --expect "visible:Saved" --json',
       "ibr session:start <url> --detach",
-      'ibr session:click <id> "<selector>"',
+      'ibr session:type <id> "<css>" "<text>"',
+      'ibr session:click <id> "<css>"',
       "ibr session:scan <id>",
       "ibr session:close <id>"
     ],
     effect: "Acts on the real site from a separate browser. Submitting a form there is a real submission.",
     needs: CHROME,
-    check: "One action: interact. Several steps on the same page: a session, then close the one you started."
+    check: "interact and test-interact find elements by the accessible names that observe prints. Sessions take CSS selectors and keep one page open across steps. Always pass --detach, and close the session you started."
   },
   {
     id: "measure-open-app",
@@ -72005,7 +72116,7 @@ var GUIDE_JOBS = [
   {
     id: "audit-mac-app",
     job: "Audit a running macOS app: labels, target sizes, empty space, contrast",
-    commands: ['ibr scan:macos --app "<name>" --screenshot window.png --format compact'],
+    commands: ['ibr scan:macos --app "<name>" --screenshot window.png --format compact --json'],
     effect: "Read-only. Does not move the pointer.",
     needs: MAC,
     check: "Contrast is measured only with --screenshot, which also needs Screen Recording permission."
@@ -72033,18 +72144,21 @@ var GUIDE_JOBS = [
     commands: [
       "ibr native:devices",
       'ibr native:scan "<device>" --json',
-      'ibr native:session:start --simulator "<device>" --json'
+      'ibr native:session:start --simulator "<device>" --json',
+      "ibr native:session:read <id> --what refs",
+      'ibr native:cu <id> "<action JSON>" --json',
+      "ibr native:session:close <id>"
     ],
-    effect: "Scanning is read-only. Session actions change the simulated app.",
+    effect: "Scanning is read-only. native:cu changes the simulated app.",
     needs: "macOS with Xcode and a booted simulator; taps and typing also need idb",
-    check: "After starting a session, use the same read, action and close commands as operate-mac-app."
+    check: 'native:cu takes JSON such as {"action":"left_click","coordinate":[100,200]} and prints what changed. Window resizing and menus work only on macOS apps.'
   },
   {
     id: "find-regressions",
     job: "See what changed after editing the UI",
-    commands: ['ibr start <url> --name "<feature>"', "ibr check --format json"],
-    effect: "Opens its own headless page and saves baselines under .ibr/.",
-    needs: CHROME,
+    commands: ['ibr start <url> --name "<feature>"', "ibr check --format json", 'ibr native:start "<device>"', "ibr native:check"],
+    effect: "Web: opens its own headless page. Simulator: takes a screenshot. Baselines are saved under .ibr/.",
+    needs: `${CHROME}. The native commands need a booted simulator instead`,
     check: "Run start before editing. Without a baseline there is nothing to compare."
   },
   {
@@ -72052,30 +72166,33 @@ var GUIDE_JOBS = [
     job: "Compare the page with a mockup image or a written design specification",
     commands: [
       "ibr match <mockup.png> <url> --json",
+      "ibr spec:new --help",
       "ibr spec:check <spec.json> <view> --url <url> --json",
       "ibr compare:images <before.png> <after.png> --json"
     ],
     effect: "match and spec:check open their own headless page. compare:images reads two local files.",
-    needs: CHROME,
-    check: "match and compare:images compare pixels. spec:check compares the sizes, text and styles you wrote down."
+    needs: `${CHROME}, except for compare:images`,
+    check: "match and compare:images compare pixels. spec:check compares the sizes, text and styles you wrote down, and exits 2 when it could measure only some of them."
   },
   {
     id: "recover",
     job: "Recover when Chrome, a permission or a session is missing",
     commands: [
       "ibr --chrome-path <path> scan <url>",
+      "ibr --browser-mode connect --cdp-url http://127.0.0.1:9222 scan <url>",
       "ibr diagnose <url>",
       "ibr native:request-permission",
       "ibr session:list"
     ],
     effect: "native:request-permission opens a system dialog on the user's screen. Tell them first.",
     needs: "Nothing",
-    check: "Exit 2 is a tool error, not a UI finding. Only the user can grant macOS permissions."
+    check: "Exit 2 is a tool error, not a UI finding. Exit 77 means macOS Accessibility access is missing, and only the user can grant it. session:list shows web sessions only."
   }
 ];
 function listCommands(program3) {
   return program3.commands.map((command) => ({
     name: command.name(),
+    aliases: command.aliases(),
     usage: `ibr ${command.name()} ${command.usage()}`.trim(),
     description: command.description(),
     options: command.options.map((option) => option.flags)
@@ -72110,10 +72227,46 @@ function registerGuideCommand(program3) {
   });
 }
 
+// src/bin/screenshot-cli.ts
+var import_node_fs4 = require("fs");
+var import_node_path8 = require("path");
+init_capture();
+init_schemas3();
+function registerScreenshotCommand(program3, connection) {
+  program3.command("screenshot <url> [file]").description("Save a PNG of any URL, or of one element, and print its path. Set the size with the top-level -v/--viewport").option("-s, --selector <css>", "Capture only this element").option("--full-page", "Capture the whole scrollable page instead of the viewport").option("-w, --wait-for <selector>", "Wait for this element first").option("--delay <ms>", "Extra settling time (default: 500 for local pages, 2000 for others)").option("--force", "Replace the file if it exists").option("--json", "Output as JSON").action(async (url2, file2, options) => {
+    try {
+      const viewportName = String(program3.opts().viewport ?? "desktop");
+      const viewport = VIEWPORTS[viewportName];
+      if (!viewport) throw new Error(`Unknown viewport "${viewportName}". Use one of: ${Object.keys(VIEWPORTS).join(", ")}`);
+      const delay2 = options.delay === void 0 ? void 0 : Number(options.delay);
+      if (delay2 !== void 0 && (!Number.isFinite(delay2) || delay2 < 0)) throw new Error("--delay must be zero or more milliseconds.");
+      const output2 = (0, import_node_path8.resolve)(file2 ?? (0, import_node_path8.join)(String(program3.opts().output ?? ".ibr"), "screenshots", `capture-${Date.now()}.png`));
+      if ((0, import_node_fs4.existsSync)(output2) && !options.force) throw new Error(`${output2} already exists. Choose another name, or pass --force to replace it.`);
+      const local = /^(file:|https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$))/.test(url2);
+      await captureScreenshot({
+        url: url2,
+        outputPath: output2,
+        viewport,
+        fullPage: Boolean(options.fullPage),
+        selector: options.selector,
+        waitFor: options.waitFor,
+        waitForNetworkIdle: true,
+        timeout: local ? 3e4 : 6e4,
+        delay: delay2 ?? (local ? 500 : 2e3),
+        ...connection()
+      });
+      console.log(options.json ? JSON.stringify({ url: url2, path: output2, viewport: { name: viewport.name, width: viewport.width, height: viewport.height }, selector: options.selector ?? null, fullPage: Boolean(options.fullPage) }) : output2);
+    } catch (error62) {
+      console.error("Error:", error62 instanceof Error ? error62.message : error62);
+      process.exit(EXIT_TOOL_ERROR);
+    }
+  });
+}
+
 // src/bin/image-compare-cli.ts
 var import_node_crypto5 = require("crypto");
 var import_promises29 = require("fs/promises");
-var import_node_path8 = require("path");
+var import_node_path9 = require("path");
 init_compare();
 async function compareImageFiles(options) {
   const threshold = options.pixelThreshold ?? 0.1;
@@ -72123,7 +72276,7 @@ async function compareImageFiles(options) {
   const root = options.outputDir ?? ".ibr/image-comparisons";
   const [baseline, current] = await Promise.all([(0, import_promises29.readFile)(options.baseline), (0, import_promises29.readFile)(options.current)]);
   await (0, import_promises29.mkdir)(root, { recursive: true, mode: 448 });
-  const directory = await (0, import_promises29.mkdtemp)((0, import_node_path8.join)(root, "comparison-"));
+  const directory = await (0, import_promises29.mkdtemp)((0, import_node_path9.join)(root, "comparison-"));
   try {
     return await measure(options, threshold, directory, baseline, current);
   } catch (error62) {
@@ -72132,9 +72285,9 @@ async function compareImageFiles(options) {
   }
 }
 async function measure(options, threshold, directory, baseline, current) {
-  const baselinePath = (0, import_node_path8.join)(directory, "baseline.png");
-  const currentPath = (0, import_node_path8.join)(directory, "current.png");
-  const diffPath = (0, import_node_path8.join)(directory, "diff.png");
+  const baselinePath = (0, import_node_path9.join)(directory, "baseline.png");
+  const currentPath = (0, import_node_path9.join)(directory, "current.png");
+  const diffPath = (0, import_node_path9.join)(directory, "diff.png");
   await (0, import_promises29.writeFile)(baselinePath, baseline, { mode: 384 });
   await (0, import_promises29.writeFile)(currentPath, current, { mode: 384 });
   const result = await compareImages({ baselinePath, currentPath, diffPath, pixelColorThreshold: threshold });
@@ -72161,14 +72314,14 @@ async function measure(options, threshold, directory, baseline, current) {
     changedBounds: maxX < 0 ? null : { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 },
     regions: regionalDiffCounts(diffData, width, height, NATIVE_REGIONS, diffMask).filter((r) => r.diffPixels > 0).map((r) => ({ name: r.region.name, diffPixels: r.diffPixels }))
   };
-  const fullReport = (0, import_node_path8.join)(directory, "comparison.json");
+  const fullReport = (0, import_node_path9.join)(directory, "comparison.json");
   await (0, import_promises29.writeFile)(fullReport, JSON.stringify({
     schema: "ibr.image-comparison.v1",
     observedAt: (/* @__PURE__ */ new Date()).toISOString(),
     measurement,
     inputs: {
-      baseline: { source: (0, import_node_path8.resolve)(options.baseline), snapshot: baselinePath, sha256: (0, import_node_crypto5.createHash)("sha256").update(baseline).digest("hex") },
-      current: { source: (0, import_node_path8.resolve)(options.current), snapshot: currentPath, sha256: (0, import_node_crypto5.createHash)("sha256").update(current).digest("hex") }
+      baseline: { source: (0, import_node_path9.resolve)(options.baseline), snapshot: baselinePath, sha256: (0, import_node_crypto5.createHash)("sha256").update(baseline).digest("hex") },
+      current: { source: (0, import_node_path9.resolve)(options.current), snapshot: currentPath, sha256: (0, import_node_crypto5.createHash)("sha256").update(current).digest("hex") }
     },
     diffImage: diffPath,
     coverage: "Pixel differences at the stated threshold; no OCR, semantic cause, intent or design-quality judgment."
@@ -72194,7 +72347,7 @@ Diff image: ${result.diffImage}`);
 
 // src/bin/design-spec-cli.ts
 var import_promises30 = require("fs/promises");
-var import_node_path9 = require("path");
+var import_node_path10 = require("path");
 init_schema2();
 init_figma();
 init_check();
@@ -72203,7 +72356,7 @@ async function jsonFile(path3) {
   return JSON.parse(await (0, import_promises30.readFile)(path3, "utf8"));
 }
 async function writeSpec(path3, spec) {
-  await (0, import_promises30.mkdir)((0, import_node_path9.dirname)(path3), { recursive: true });
+  await (0, import_promises30.mkdir)((0, import_node_path10.dirname)(path3), { recursive: true });
   await (0, import_promises30.writeFile)(path3, `${JSON.stringify(spec, null, 2)}
 `, { flag: "wx" });
 }
@@ -72442,13 +72595,13 @@ async function loadConfig() {
 }
 var IBR_DEFAULT_PORT = 4200;
 async function isPortAvailable(port) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     import("net").then(({ createServer: createServer4 }) => {
       const server = createServer4();
-      server.once("error", () => resolve11(false));
+      server.once("error", () => resolve12(false));
       server.once("listening", () => {
         server.close();
-        resolve11(true);
+        resolve12(true);
       });
       server.listen(port, "127.0.0.1");
     });
@@ -72534,7 +72687,7 @@ parse error). Loop on 1, stop and investigate on 2.
 Global flags -v/-t/-o can shadow a subcommand's own short flags (e.g.
 interact's -t/--target). Use long forms (--target, --value) with interact.
 `);
-program2.command("start [url]").description("Capture a baseline screenshot (auto-detects dev server if no URL)").option("-n, --name <name>", "Session name").option("-s, --selector <css>", "CSS selector to capture specific element").option("-w, --wait-for <selector>", "Wait for selector before screenshot").option("--no-full-page", "Capture only the viewport, not full page").option("--headed", "Show visible browser window (default: headless)").option("--sandbox", "Deprecated alias for --headed").option("--debug", "Visible browser + slow motion + devtools").action(async (url2, options) => {
+program2.command("start [url]").alias("snapshot").description("Capture a baseline screenshot (auto-detects dev server if no URL)").option("-n, --name <name>", "Session name").option("-s, --selector <css>", "CSS selector to capture specific element").option("-w, --wait-for <selector>", "Wait for selector before screenshot").option("--no-full-page", "Capture only the viewport, not full page").option("--headed", "Show visible browser window (default: headless)").option("--sandbox", "Deprecated alias for --headed").option("--debug", "Visible browser + slow motion + devtools").action(async (url2, options) => {
   try {
     const resolvedUrl = await resolveBaseUrl(url2);
     const ibr = await createIBR(program2.opts());
@@ -72551,7 +72704,7 @@ program2.command("start [url]").description("Capture a baseline screenshot (auto
     console.log(`URL: ${result.session.url}`);
     console.log("");
     console.log("Next: Make your changes, then run:");
-    console.log(`  npx ibr check ${result.sessionId}`);
+    console.log(`  ibr check ${result.sessionId}`);
     await ibr.close();
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
@@ -72565,10 +72718,10 @@ program2.command("auto").description("Zero-config: detect server, scan pages, op
       console.log("No dev server detected.");
       console.log("");
       console.log("Start your dev server, then run:");
-      console.log("  npx ibr auto");
+      console.log("  ibr auto");
       console.log("");
       console.log("Or specify a URL:");
-      console.log("  npx ibr scan-start http://localhost:3000");
+      console.log("  ibr scan-start http://localhost:3000");
       return;
     }
     console.log(`Detected: ${baseUrl}`);
@@ -72612,8 +72765,8 @@ program2.command("auto").description("Zero-config: detect server, scan pages, op
     console.log("");
     console.log("Next steps:");
     console.log("  1. Make your UI changes");
-    console.log("  2. Run: npx ibr scan-check");
-    console.log("  3. View: npx ibr serve");
+    console.log("  2. Run: ibr scan-check");
+    console.log("  3. View: ibr serve");
     if (options.open !== false && captured > 0) {
       console.log("");
       console.log("Opening viewer...");
@@ -72629,7 +72782,7 @@ program2.command("auto").description("Zero-config: detect server, scan pages, op
     process.exit(EXIT_TOOL_ERROR);
   }
 });
-program2.command("check [sessionId]").description("Compare current state against baseline").option("-f, --format <format>", "Output format: json, text, minimal", "text").action(async (sessionId, options) => {
+program2.command("check [sessionId]").alias("compare").description("Compare current state against baseline").option("-f, --format <format>", "Output format: json, text, minimal", "text").action(async (sessionId, options) => {
   try {
     const ibr = await createIBR(program2.opts());
     const report = await ibr.check(sessionId);
@@ -72646,11 +72799,11 @@ program2.command("check [sessionId]").description("Compare current state against
     if (options.format === "text") {
       console.log("");
       if (report.analysis.verdict === "MATCH") {
-        console.log("All good! To capture more pages: npx ibr scan");
+        console.log("All good! To capture more pages: ibr scan");
       } else if (report.analysis.verdict === "EXPECTED_CHANGE") {
-        console.log("To accept as new baseline: npx ibr update");
+        console.log("To accept as new baseline: ibr update");
       } else if (report.analysis.verdict === "UNEXPECTED_CHANGE" || report.analysis.verdict === "LAYOUT_BROKEN") {
-        console.log("View diff in browser: npx ibr serve");
+        console.log("View diff in browser: ibr serve");
       }
     }
     await ibr.close();
@@ -72744,7 +72897,7 @@ program2.command("audit [url]").description("Full audit: functional checks + vis
       const { compareImages: compareImages2, analyzeComparison: analyzeComparison2 } = await Promise.resolve().then(() => (init_compare(), compare_exports));
       const { listSessions: listSessions2, getSessionPaths: getSessionPaths2 } = await Promise.resolve().then(() => (init_session(), session_exports));
       const { mkdir: mkdir34, access: access4 } = await import("fs/promises");
-      const { join: join45 } = await import("path");
+      const { join: join46 } = await import("path");
       const outputDir = globalOpts.output || "./.ibr";
       const sessions2 = await listSessions2(outputDir);
       const urlPath = new URL(resolvedUrl).pathname;
@@ -72752,7 +72905,7 @@ program2.command("audit [url]").description("Full audit: functional checks + vis
       if (baselineSession) {
         const paths = getSessionPaths2(outputDir, baselineSession.id);
         const currentPath = paths.current;
-        await mkdir34(join45(outputDir, "sessions", baselineSession.id), { recursive: true });
+        await mkdir34(join46(outputDir, "sessions", baselineSession.id), { recursive: true });
         await page.screenshot({ path: currentPath, fullPage: true });
         try {
           await access4(paths.baseline);
@@ -72787,7 +72940,7 @@ program2.command("audit [url]").description("Full audit: functional checks + vis
       const { getSemanticOutput: getSemanticOutput2, detectLandmarks: detectLandmarks2, compareLandmarks: compareLandmarks2, getExpectedLandmarksForIntent: getExpectedLandmarksForIntent2, getExpectedLandmarksFromContext: getExpectedLandmarksFromContext2, LANDMARK_SELECTORS: LANDMARK_SELECTORS2 } = await Promise.resolve().then(() => (init_semantic(), semantic_exports));
       const { listSessions: listSessions2 } = await Promise.resolve().then(() => (init_session(), session_exports));
       const { readFile: readFile27 } = await import("fs/promises");
-      const { join: join45 } = await import("path");
+      const { join: join46 } = await import("path");
       const semantic = await getSemanticOutput2(page);
       const outputDir = globalOpts.output || "./.ibr";
       const sessions2 = await listSessions2(outputDir);
@@ -72812,7 +72965,7 @@ program2.command("audit [url]").description("Full audit: functional checks + vis
         const intentLandmarks = getExpectedLandmarksForIntent2(pageIntent);
         let contextLandmarks = [];
         try {
-          const claudeMdPath = join45(process.cwd(), "CLAUDE.md");
+          const claudeMdPath = join46(process.cwd(), "CLAUDE.md");
           const content = await readFile27(claudeMdPath, "utf-8");
           contextLandmarks = getExpectedLandmarksFromContext2({ principles: [content] });
         } catch {
@@ -72904,7 +73057,7 @@ program2.command("audit [url]").description("Full audit: functional checks + vis
           }
         } else {
           console.log("  No baseline found for this URL.");
-          console.log('  Run: npx ibr start <url> --name "feature" to capture baseline first.');
+          console.log('  Run: ibr start <url> --name "feature" to capture baseline first.');
         }
       }
       if (semanticResult) {
@@ -73128,7 +73281,7 @@ program2.command("status").description("Show sessions awaiting comparison (basel
       console.log("No pending visual checks.");
       console.log("");
       console.log("To capture a baseline:");
-      console.log('  npx ibr start <url> --name "feature-name"');
+      console.log('  ibr start <url> --name "feature-name"');
       return;
     }
     console.log("Pending visual checks:");
@@ -73141,8 +73294,8 @@ program2.command("status").description("Show sessions awaiting comparison (basel
     }
     console.log("");
     console.log("Run comparison:");
-    console.log("  npx ibr check              # checks most recent");
-    console.log("  npx ibr check <session-id> # checks specific session");
+    console.log("  ibr check              # checks most recent");
+    console.log("  ibr check <session-id> # checks specific session");
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
     process.exit(EXIT_TOOL_ERROR);
@@ -73259,8 +73412,8 @@ program2.command("delete <sessionId>").description("Delete a specific session").
 });
 program2.command("serve").description("Start the comparison viewer web UI").option("-p, --port <port>", `Port number (default: ${IBR_DEFAULT_PORT}, auto-scans for available)`).option("--no-open", "Do not open browser automatically").action(async (options) => {
   const { spawn: spawn5 } = await import("child_process");
-  const { resolve: resolve11 } = await import("path");
-  const distBinRoot = resolve11(__dirname, "..", "..");
+  const { resolve: resolve12 } = await import("path");
+  const distBinRoot = resolve12(__dirname, "..", "..");
   const candidates = [
     (0, import_path44.join)(distBinRoot, "web-ui"),
     (0, import_path44.join)(process.cwd(), "web-ui"),
@@ -73484,8 +73637,8 @@ async function startDetachedServer(outputDir, argv, expectSession) {
         console.log("");
         console.log("Browser server running in the background.");
         for (const id of fresh) console.log(`Session started: ${id}`);
-        console.log("List sessions with: npx ibr session:list");
-        console.log("Stop it with:       npx ibr session:close all");
+        console.log("List sessions with: ibr session:list");
+        console.log("Stop it with:       ibr session:close all");
         return;
       }
     }
@@ -73583,18 +73736,18 @@ program2.command("session:start [url]").description("Start an interactive browse
         console.log("");
       }
       console.log("Available commands (run in another terminal):");
-      console.log(`  npx ibr session:click ${session.id} "<selector>"`);
-      console.log(`  npx ibr session:type ${session.id} "<selector>" "<text>"`);
-      console.log(`  npx ibr session:screenshot ${session.id}`);
-      console.log(`  npx ibr session:scan ${session.id}          # structured scan data`);
-      console.log(`  npx ibr session:capture ${session.id}        # screenshot + scan together`);
-      console.log(`  npx ibr session:wait ${session.id} "<selector>"`);
+      console.log(`  ibr session:click ${session.id} "<selector>"`);
+      console.log(`  ibr session:type ${session.id} "<selector>" "<text>"`);
+      console.log(`  ibr session:screenshot ${session.id}`);
+      console.log(`  ibr session:scan ${session.id}          # structured scan data`);
+      console.log(`  ibr session:capture ${session.id}        # screenshot + scan together`);
+      console.log(`  ibr session:wait ${session.id} "<selector>"`);
       console.log("");
       if (options.autoCapture) {
         console.log("Auto-capture: ON (screenshot + scan after every interaction)");
         console.log("");
       }
-      console.log("To close: npx ibr session:close all");
+      console.log("To close: ibr session:close all");
       console.log("");
       if (!ownsBrowser) {
         console.log("Connected to external browser. Session metadata saved.");
@@ -73608,7 +73761,7 @@ program2.command("session:start [url]").description("Start an interactive browse
         console.log("it owns the browser and reaps it on exit. Nothing further will print.");
         console.log("For a command that returns, re-run with --detach.");
       }
-      await new Promise((resolve11) => {
+      await new Promise((resolve12) => {
         let cleanedUp = false;
         let idleTimer;
         const cleanup = async () => {
@@ -73625,7 +73778,7 @@ program2.command("session:start [url]").description("Start an interactive browse
             await cleanupServerState2(outputDir);
           } catch {
           }
-          resolve11();
+          resolve12();
         };
         const syncReap = () => {
           if (cleanedUp) return;
@@ -73691,8 +73844,8 @@ Closing browser server after ${idleMs}ms without IBR session activity.`);
         console.log("");
       }
       console.log("Use session commands to interact:");
-      console.log(`  npx ibr session:type ${session.id} "<selector>" "<text>"`);
-      console.log(`  npx ibr session:click ${session.id} "<selector>"`);
+      console.log(`  ibr session:type ${session.id} "<selector>" "<text>"`);
+      console.log(`  ibr session:click ${session.id} "<selector>"`);
     }
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
@@ -73707,7 +73860,7 @@ async function getSession2(outputDir, sessionId) {
     console.error(`Reason: ${inspection.reason}`);
     console.log("");
     console.log("Start one with:");
-    console.log("  npx ibr session:start <url>");
+    console.log("  ibr session:start <url>");
     console.log("");
     console.log("The first session:start launches the server and keeps it alive.");
     console.log("Run session commands in a separate terminal.");
@@ -73721,7 +73874,7 @@ async function getSession2(outputDir, sessionId) {
     console.log("  1. The session ID is incorrect");
     console.log("  2. The session was created with a different browser server");
     console.log("");
-    console.log("List sessions with: npx ibr session:list");
+    console.log("List sessions with: ibr session:list");
     process.exit(EXIT_TOOL_ERROR);
   }
   if (session.hardWall) {
@@ -73752,7 +73905,7 @@ program2.command("session:click <sessionId> <selector>").description("Click an e
     if (msg.includes("intercept") || msg.includes("pointer-events")) {
       console.log("Tip: Element is blocked by an overlay (modal, backdrop, etc.)");
       console.log("     Use --force to click through, or dismiss the overlay first");
-      console.log("     npx ibr session:click " + sessionId + ' "' + selector + '" --force');
+      console.log("     ibr session:click " + sessionId + ' "' + selector + '" --force');
     } else if (msg.includes("not visible") || msg.includes("Timeout")) {
       console.log("Tip: IBR auto-filters to visible elements. Element may be:");
       console.log("     - Hidden by CSS (display:none, visibility:hidden)");
@@ -74055,7 +74208,7 @@ program2.command("session:list").description("List all active interactive sessio
       console.log("No sessions found.");
       console.log("");
       console.log("Start one with:");
-      console.log("  npx ibr session:start <url>");
+      console.log("  ibr session:start <url>");
       return;
     }
     console.log(serverRunning ? "Sessions:" : "Session records (NOT live \u2014 the browser server is gone):");
@@ -74065,7 +74218,7 @@ program2.command("session:list").description("List all active interactive sessio
     if (!serverRunning) {
       console.log("");
       console.log('These ids are on-disk records only. Only the "Browser server" line above');
-      console.log("reports liveness. Start a new server with: npx ibr session:start <url>");
+      console.log("reports liveness. Start a new server with: ibr session:start <url>");
     }
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
@@ -74085,7 +74238,7 @@ program2.command("session:pending").description("List pending operations (useful
       console.log("No pending operations.");
       console.log("");
       console.log("Safe to close browser server:");
-      console.log("  npx ibr session:close all");
+      console.log("  ibr session:close all");
       return;
     }
     console.log(`${pending.length} pending operation(s):`);
@@ -74093,7 +74246,7 @@ program2.command("session:pending").description("List pending operations (useful
     console.log(formatPendingOperations(pending));
     console.log("");
     console.log("Wait for these to complete, or use:");
-    console.log("  npx ibr session:close all --force");
+    console.log("  ibr session:close all --force");
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
     process.exit(EXIT_TOOL_ERROR);
@@ -74240,9 +74393,9 @@ program2.command("session:eval <sessionId> <script>").description("Execute JavaS
     console.error("Error:", msg);
     console.log("");
     console.log("Tip: Script must be valid JavaScript. Examples:");
-    console.log('  npx ibr session:eval <id> "document.title"');
-    console.log(`  npx ibr session:eval <id> "document.querySelectorAll('.item').length"`);
-    console.log('  npx ibr session:eval <id> "window.scrollY"');
+    console.log('  ibr session:eval <id> "document.title"');
+    console.log(`  ibr session:eval <id> "document.querySelectorAll('.item').length"`);
+    console.log('  ibr session:eval <id> "window.scrollY"');
     process.exit(EXIT_TOOL_ERROR);
   }
 });
@@ -74302,15 +74455,15 @@ program2.command("session:modal <sessionId>").description("Detect and optionally
       const stillOpen = await session.detectModal();
       if (stillOpen.hasModal) {
         console.log("Warning: Modal may still be open. Try:");
-        console.log(`  npx ibr session:press ${sessionId} Escape`);
-        console.log(`  npx ibr session:click ${sessionId} ".backdrop" --force`);
+        console.log(`  ibr session:press ${sessionId} Escape`);
+        console.log(`  ibr session:click ${sessionId} ".backdrop" --force`);
       } else {
         console.log("Modal dismissed successfully");
       }
     } else {
       console.log("");
       console.log("To dismiss, run:");
-      console.log(`  npx ibr session:modal ${sessionId} --dismiss`);
+      console.log(`  ibr session:modal ${sessionId} --dismiss`);
     }
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
@@ -74536,7 +74689,7 @@ program2.command("discover [url]").description("Discover pages (auto-detects dev
       }
     }
     console.log("To capture baselines for these pages:");
-    console.log(`  npx ibr scan-start`);
+    console.log(`  ibr scan-start`);
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
     process.exit(EXIT_TOOL_ERROR);
@@ -74578,7 +74731,7 @@ program2.command("scan-start [url]").description("Discover pages and capture bas
     console.log(`Captured ${sessions2.length}/${pages.length} pages.`);
     console.log("");
     console.log("Next: Make your changes, then run:");
-    console.log("  npx ibr scan-check");
+    console.log("  ibr scan-check");
     await ibr.close();
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
@@ -74624,7 +74777,7 @@ program2.command("scan-check").description("Compare all sessions from the last s
     if (unexpected > 0 || broken > 0) {
       console.log("");
       console.log("Issues detected. View in UI:");
-      console.log("  npx ibr serve");
+      console.log("  ibr serve");
     }
     await ibr.close();
     if (broken > 0) process.exit(EXIT_ISSUES);
@@ -74645,10 +74798,10 @@ program2.command("consistency <url>").description("Check UI consistency across m
       console.log("Note: Some style differences may be intentional.");
       console.log("");
       console.log("To proceed, run with --confirm flag:");
-      console.log(`  npx ibr consistency ${url2} --confirm`);
+      console.log(`  ibr consistency ${url2} --confirm`);
       console.log("");
       console.log("Or for Claude Code automation:");
-      console.log(`  npx ibr consistency ${url2} --confirm --format json`);
+      console.log(`  ibr consistency ${url2} --confirm --format json`);
       return;
     }
     const { discoverPages: discoverPages2, getNavigationLinks: getNavigationLinks2 } = await Promise.resolve().then(() => (init_crawl(), crawl_exports));
@@ -74693,13 +74846,13 @@ program2.command("diagnose [url]").description("Diagnose page load issues (auto-
   try {
     const resolvedUrl = await resolveBaseUrl(url2);
     const { captureWithDiagnostics: captureWithDiagnostics2, closeBrowser: closeBrowser3 } = await Promise.resolve().then(() => (init_capture(), capture_exports));
-    const { join: join45 } = await import("path");
+    const { join: join46 } = await import("path");
     const outputDir = program2.opts().output || "./.ibr";
     console.log(`Diagnosing ${resolvedUrl}...`);
     console.log("");
     const result = await captureWithDiagnostics2({
       url: resolvedUrl,
-      outputPath: join45(outputDir, "diagnose", "test.png"),
+      outputPath: join46(outputDir, "diagnose", "test.png"),
       timeout: parseInt(options.timeout, 10),
       outputDir
     });
@@ -74761,13 +74914,13 @@ program2.command("diagnose [url]").description("Diagnose page load issues (auto-
   }
 });
 async function isPortInUse(port) {
-  return new Promise((resolve11) => {
+  return new Promise((resolve12) => {
     const net = require("net");
     const server = net.createServer();
-    server.once("error", () => resolve11(true));
+    server.once("error", () => resolve12(true));
     server.once("listening", () => {
       server.close();
-      resolve11(false);
+      resolve12(false);
     });
     server.listen(port, "127.0.0.1");
   });
@@ -74943,10 +75096,10 @@ program2.command("init").description("Initialize IBR config and optionally regis
     input: process.stdin,
     output: process.stdout
   });
-  const answer = await new Promise((resolve11) => {
+  const answer = await new Promise((resolve12) => {
     rl.question("Register IBR plugin for Claude Code? [Y/n] ", (ans) => {
       rl.close();
-      resolve11(ans.trim().toLowerCase());
+      resolve12(ans.trim().toLowerCase());
     });
   });
   if (answer === "n" || answer === "no") {
@@ -75224,7 +75377,7 @@ program2.command("native:start [device]").description("Capture a native simulato
     console.log(`Screenshot: ${paths.baseline}`);
     console.log("");
     console.log("After changes, run:");
-    console.log(`  npx ibr native:check ${session.id}`);
+    console.log(`  ibr native:check ${session.id}`);
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
     process.exit(EXIT_TOOL_ERROR);
@@ -75303,7 +75456,7 @@ program2.command("scan:macos").description("Scan a running macOS native app via 
       process.exit(EXIT_TOOL_ERROR);
     }
     const { scanMacOS: scanMacOS2, formatMacOSScanResult: formatMacOSScanResult2 } = await Promise.resolve().then(() => (init_native(), native_exports));
-    if (!options.json) {
+    if (!options.json && options.format !== "compact") {
       console.log(`Scanning macOS app${options.app ? ` "${options.app}"` : ""}...`);
     }
     const result = await scanMacOS2({
@@ -75464,7 +75617,7 @@ program2.command("test-interact <url>").description("Run interaction assertions:
     console.error("Error: at least one --action is required");
     console.error("");
     console.error("Usage:");
-    console.error('  npx ibr test-interact <url> --action "click:button:Submit" --expect "visible:Success"');
+    console.error('  ibr test-interact <url> --action "click:button:Submit" --expect "visible:Success"');
     process.exit(EXIT_TOOL_ERROR);
   }
   const steps = options.action.map((actionSpec, i) => {
@@ -75645,7 +75798,7 @@ program2.command("record-change <url>").description("Record a design change spec
     console.log(`  Saved to:    ${outputDir}/design-changes.json`);
     console.log("");
     console.log("To verify:");
-    console.log(`  npx ibr verify-changes ${url2}`);
+    console.log(`  ibr verify-changes ${url2}`);
   } catch (error62) {
     console.error("Error:", error62 instanceof Error ? error62.message : error62);
     process.exit(EXIT_TOOL_ERROR);
@@ -75664,7 +75817,7 @@ program2.command("verify-changes <url>").description("Verify all recorded design
       console.log("No design changes recorded.");
       console.log("");
       console.log("Record a change first:");
-      console.log(`  npx ibr record-change <url> --element "header" --description "Blue header" --checks '[...]'`);
+      console.log(`  ibr record-change <url> --element "header" --description "Blue header" --checks '[...]'`);
       return;
     }
     console.log(`Verifying ${changes.length} design change(s) against ${resolvedUrl}...`);
@@ -76241,6 +76394,7 @@ program2.command("live:measure").description("Measure a CSS selector in an alrea
   }
 });
 registerNativeSessionCommands(program2);
+registerScreenshotCommand(program2, getBrowserConnectionOptions);
 registerImageCompareCommands(program2);
 registerExternalActionEvidenceCommand(program2);
 registerDesignSpecCommands(program2);

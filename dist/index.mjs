@@ -44249,7 +44249,7 @@ async function scanNative(options = {}) {
     issues.push({
       category: "structure",
       severity: "error",
-      description: `${device.platform} guest accessibility tree is unreachable from this process. native:scan can only see Simulator.app chrome on Xcode 12+. Use a screenshot-driven workflow, or install IDB and route through \`idb accessibility info\` (planned: XCUITest bundle, see NATIVE_SUPPORT_PROPOSAL.md Phase 2).`
+      description: `${device.platform} guest accessibility tree is unreachable from this process. native:scan can only see Simulator.app chrome on Xcode 12+. Use a screenshot-driven workflow, or install IDB and route through \`idb accessibility info\` (planned: XCUITest bundle).`
     });
   }
   const designSystem = options.outputDir ? await applyDesignSystemCheck(
@@ -49355,7 +49355,7 @@ async function* askStream(url2, question, options = {}) {
     const finding = {
       verdict: "PARTIAL",
       rule: "ask/ios-guest-vision-required",
-      summary: `iOS guest accessibility tree is unreachable from the macOS host (Xcode 12+). Returned the screenshot as evidence \u2014 verify visually whether the answer to "${question}" is satisfied. Path forward for deterministic rules: XCUITest bundle (NATIVE_SUPPORT_PROPOSAL.md Phase 2).`,
+      summary: `iOS guest accessibility tree is unreachable from the macOS host (Xcode 12+). Returned the screenshot as evidence \u2014 verify visually whether the answer to "${question}" is satisfied. Path forward for deterministic rules: XCUITest bundle.`,
       ...nativeScreenshot ? { evidence: { screenshotPath: nativeScreenshot } } : {}
     };
     yield { type: "finding", ...finding };
