@@ -1,6 +1,6 @@
 ---
 name: cli-reference
-description: Use when you need to inspect, test, validate, or audit UI (web or native) via IBR CLI — instead of writing a Playwright script or a one-off browser-automation script. Reference for scan, sessions, native testing, design memory commands, evaluating JS in the page, and screenshotting an element.
+description: Use when you need to see, inspect, audit, measure or operate a user interface: a web page, an app already open on screen, a macOS app or an iOS simulator. Start with `ibr guide` to pick the command. Covers scans, screenshots, clicking and typing, sessions, window control, baselines, image comparison and native apps. Use instead of writing a Playwright or browser-automation script.
 user_invocable: true
 user-invocable: false
 ---
@@ -11,25 +11,39 @@ Use these commands via Bash. IBR runs in the project directory — all state is 
 
 ## Invocation rule
 
-Drive IBR through Bash and the `ibr` CLI (`npx ibr ...` or `dist/bin/ibr.js`).
-IBR's MCP server is dormant/opt-in by default — IBR's MCP-namespaced tools
-may be entirely absent from this session. Never fall back to Playwright
-or Puppeteer if they seem gone; that is exactly the failure mode this rule
-exists to prevent. If a workflow genuinely has no CLI equivalent yet (a few
-MCP-only tools remain — ad-hoc `screenshot`, the `references` library, and the
-`design_system` mutators), see `optional-mcp/README.md` for how to re-enable
-MCP rather than reaching for a different browser driver.
+Drive IBR through Bash and the `ibr` command. The Claude Code plugin puts it on
+your path. If it is missing, use `node "${CLAUDE_PLUGIN_ROOT}/dist/bin/ibr.js"`, or
+`npx --package @tyroneross/interface-built-right ibr`. **Never run `npx ibr`
+without the full package name:** that npm name belongs to an unrelated package.
+
+The MCP server is off by default, so IBR's MCP tools may be absent. Everything in
+this file works without them. Do not fall back to Playwright or Puppeteer.
+
+## Choose a command first
+
+```bash
+ibr guide                  # each UI job: commands, effect on the screen, needs, how to read the result
+ibr guide operate-mac-app  # one job
+ibr guide --json           # jobs plus every command and flag
+```
 
 ## Quick Reference
 
 | Command | Purpose |
 |---------|---------|
-| `npx ibr scan <url>` | Scan page: elements, handlers, a11y, console errors |
-| `npx ibr scan <url> --json` | Same but structured JSON (for programmatic use) |
-| `npx ibr audit <url>` | Full audit: functional + visual + semantic |
-| `npx ibr start <url>` | Capture baseline screenshot |
-| `npx ibr check` | Compare current state vs baseline |
-| `npx ibr auto` | Zero-config: detect server, scan all pages |
+| `ibr scan <url>` | Scan page: elements, handlers, a11y, console errors |
+| `ibr scan <url> --json` | Same but structured JSON (for programmatic use) |
+| `ibr audit <url>` | Full audit: functional + visual + semantic |
+| `ibr start <url>` | Capture baseline screenshot |
+| `ibr check` | Compare current state vs baseline |
+| `ibr ask <url> "<question>"` | One question, one short verdict |
+| `ibr screenshot <url> page.png` | Save an image of a page or element |
+| `ibr interact <url> --action click --target "Submit"` | Do one thing by accessible name |
+| `ibr --cdp-url <url> live:measure --selector "<css>"` | Measure an app the user already has open, read-only |
+| `ibr scan:macos --app "<name>"` | Audit a running macOS app |
+| `ibr native:session:start --app "<name>"` | Operate a macOS app |
+| `ibr compare:images <a.png> <b.png>` | Compare two local images |
+| `ibr auto` | Zero-config: detect server, scan all pages |
 
 ---
 
@@ -37,22 +51,22 @@ MCP rather than reaching for a different browser driver.
 
 ```bash
 # Full scan — elements, interactivity, semantics, console errors
-npx ibr scan http://localhost:3000
+ibr scan http://localhost:3000
 
 # JSON output for parsing
-npx ibr scan http://localhost:3000 --json
+ibr scan http://localhost:3000 --json
 
 # Full audit — functional checks + visual + semantic
-npx ibr audit http://localhost:3000
+ibr audit http://localhost:3000
 
 # Discover all pages from a starting URL
-npx ibr discover http://localhost:3000
+ibr discover http://localhost:3000
 
 # Check UI consistency across pages
-npx ibr consistency http://localhost:3000
+ibr consistency http://localhost:3000
 
 # Diagnose page load issues
-npx ibr diagnose http://localhost:3000
+ibr diagnose http://localhost:3000
 ```
 
 ### Scan output includes:
@@ -83,30 +97,30 @@ unless `--allow-skips`, because a view that was not rendered was not verified.
 
 ```bash
 # Capture baseline (auto-detects dev server if no URL)
-npx ibr start http://localhost:3000
-npx ibr start http://localhost:3000 --name "feature-x"
+ibr start http://localhost:3000
+ibr start http://localhost:3000 --name "feature-x"
 
 # Compare current vs baseline
-npx ibr check
-npx ibr check sess_abc123
+ibr check
+ibr check sess_abc123
 
 # List all sessions
-npx ibr list
-npx ibr list --format json
+ibr list
+ibr list --format json
 
 # Show sessions awaiting comparison
-npx ibr status
+ibr status
 
 # Update baseline with current state (accept changes)
-npx ibr update sess_abc123
-# or: npx ibr approve sess_abc123
+ibr update sess_abc123
+# or: ibr approve sess_abc123
 
 # Delete a session
-npx ibr delete sess_abc123
+ibr delete sess_abc123
 
 # Clean old sessions
-npx ibr clean
-npx ibr clean --older-than 7d
+ibr clean
+ibr clean --older-than 7d
 ```
 
 ### Comparison verdicts:
@@ -132,41 +146,41 @@ already up.
 
 ```bash
 # Start session in the background and RETURN (use this from scripts/agents)
-npx ibr session:start http://localhost:3000 --detach
+ibr session:start http://localhost:3000 --detach
 # Returns: live_abc123 ; log at .ibr/browser-server.log
 
 # Foreground: holds the terminal until Ctrl+C
-npx ibr session:start http://localhost:3000
-npx ibr session:start http://localhost:3000 --name "login-test"
+ibr session:start http://localhost:3000
+ibr session:start http://localhost:3000 --name "login-test"
 # Returns: live_abc123
 
 # Interact
-npx ibr session:click live_abc123 "button.submit"
-npx ibr session:type live_abc123 "input[name=email]" "user@example.com"
-npx ibr session:press live_abc123 Enter
-npx ibr session:scroll live_abc123 down 500
-npx ibr session:wait live_abc123 ".results"      # wait for selector
-npx ibr session:wait live_abc123 2000             # wait 2 seconds
-npx ibr session:navigate live_abc123 http://localhost:3000/dashboard
+ibr session:click live_abc123 "button.submit"
+ibr session:type live_abc123 "input[name=email]" "user@example.com"
+ibr session:press live_abc123 Enter
+ibr session:scroll live_abc123 down 500
+ibr session:wait live_abc123 ".results"      # wait for selector
+ibr session:wait live_abc123 2000             # wait 2 seconds
+ibr session:navigate live_abc123 http://localhost:3000/dashboard
 
 # Capture state
-npx ibr session:screenshot live_abc123            # visual capture
-npx ibr session:scan live_abc123                  # full IBR scan
-npx ibr session:capture live_abc123               # screenshot + scan combined
+ibr session:screenshot live_abc123            # visual capture
+ibr session:scan live_abc123                  # full IBR scan
+ibr session:capture live_abc123               # screenshot + scan combined
 
 # Inspect
-npx ibr session:html live_abc123                  # full DOM
-npx ibr session:text live_abc123 "h1"             # text of element
-npx ibr session:eval live_abc123 "document.title" # run JS
-npx ibr session:actions live_abc123               # action history
-npx ibr session:modal live_abc123                 # detect modals
-npx ibr session:modal live_abc123 --dismiss       # dismiss active modal
+ibr session:html live_abc123                  # full DOM
+ibr session:text live_abc123 "h1"             # text of element
+ibr session:eval live_abc123 "document.title" # run JS
+ibr session:actions live_abc123               # action history
+ibr session:modal live_abc123                 # detect modals
+ibr session:modal live_abc123 --dismiss       # dismiss active modal
 
 # Manage
-npx ibr session:list                              # server liveness + session records
-npx ibr session:pending                           # pending operations
-npx ibr session:close live_abc123                 # close one session
-npx ibr session:close all                         # close all + stop browser
+ibr session:list                              # server liveness + session records
+ibr session:pending                           # pending operations
+ibr session:close live_abc123                 # close one session
+ibr session:close all                         # close all + stop browser
 ```
 Session ids are directories on disk and outlive the browser. Only the
 `Browser server:` line reports liveness — when the server is gone, `session:list`
@@ -182,16 +196,16 @@ selected by that reaper.
 
 ### Session workflow example:
 ```bash
-npx ibr session:start http://localhost:3000/login --name "login-flow"
+ibr session:start http://localhost:3000/login --name "login-flow"
 # → live_xyz789
 
-npx ibr session:type live_xyz789 "#email" "test@example.com"
-npx ibr session:type live_xyz789 "#password" "password123"
-npx ibr session:click live_xyz789 "button[type=submit]"
-npx ibr session:wait live_xyz789 ".dashboard"
-npx ibr session:screenshot live_xyz789
-npx ibr session:scan live_xyz789
-npx ibr session:close live_xyz789
+ibr session:type live_xyz789 "#email" "test@example.com"
+ibr session:type live_xyz789 "#password" "password123"
+ibr session:click live_xyz789 "button[type=submit]"
+ibr session:wait live_xyz789 ".dashboard"
+ibr session:screenshot live_xyz789
+ibr session:scan live_xyz789
+ibr session:close live_xyz789
 ```
 
 ---
@@ -200,26 +214,25 @@ npx ibr session:close live_xyz789
 
 ```bash
 # List simulator devices
-npx ibr native:devices
-npx ibr native:devices --platform ios
-npx ibr native:devices --platform watchos
+ibr native:devices
+ibr native:devices --platform ios
+ibr native:devices --platform watchos
 
 # Scan running simulator
-npx ibr native:scan                              # auto-detect booted device
-npx ibr native:scan "iPhone 16 Pro"              # specific device
+ibr native:scan                              # auto-detect booted device
+ibr native:scan "iPhone 16 Pro"              # specific device
 
 # Baseline + compare for native
-npx ibr native:start                             # capture baseline
-npx ibr native:start --name "home-screen"
-npx ibr native:check                             # compare vs baseline
+ibr native:start                             # capture baseline
+ibr native:start --name "home-screen"
+ibr native:check                             # compare vs baseline
 
 # Scan macOS native app
-npx ibr scan:macos                               # scans frontmost app
-npx ibr scan:macos --app "Local Smartz"           # specific app
+ibr scan:macos --app "Local Smartz"           # specific app
 
 # Accessibility stress: read the whole AX tree N times per UI state, report survival
 # (reproduces crashes triggered by outside AX readers; CAN crash the target — use a test build)
-npx ibr native:ax-stress --pid <PID> --steps walk,<ax-id-to-press>,walk --walks 5
+ibr native:ax-stress --pid <PID> --steps walk,<ax-id-to-press>,walk --walks 5
 # exit 0 survived · 1 target died (report names step + walk) · 2 tool error
 ```
 
@@ -231,25 +244,25 @@ Persistent UI/UX preferences the agent can reference across sessions.
 
 ```bash
 # Add a memory
-npx ibr memory add "Primary button uses gradient teal-to-indigo"
+ibr memory add "Primary buttons are blue" --category color --property background-color --value "#3b82f6"
 
 # List all memories
-npx ibr memory list
+ibr memory list
 
 # Show specific memory
-npx ibr memory show mem_abc123
+ibr memory show mem_abc123
 
 # Remove a memory
-npx ibr memory remove mem_abc123
+ibr memory remove mem_abc123
 
 # Summary of all memories
-npx ibr memory summary
+ibr memory summary
 
 # View auto-learned patterns
-npx ibr memory learned
+ibr memory learned
 
 # Promote a learned pattern to permanent memory
-npx ibr memory promote learn_abc123
+ibr memory promote learn_abc123
 ```
 
 ---
@@ -260,12 +273,12 @@ Continuous validation during development. Captures baselines for all discovered 
 
 ```bash
 # Step 1: Discover pages + capture baselines
-npx ibr scan-start http://localhost:3000
+ibr scan-start http://localhost:3000
 
 # Step 2: Make code changes...
 
 # Step 3: Check all pages for regressions
-npx ibr scan-check
+ibr scan-check
 ```
 
 ---
@@ -273,11 +286,11 @@ npx ibr scan-check
 ## Screenshots
 
 ```bash
-npx ibr screenshots:list                          # all screenshots
-npx ibr screenshots:list sess_abc123              # for specific session
-npx ibr screenshots:cleanup                       # remove old screenshots
-npx ibr screenshots:cleanup --older-than 30d
-npx ibr screenshots:view .ibr/screenshots/abc.png # view with metadata
+ibr screenshots:list                          # all screenshots
+ibr screenshots:list sess_abc123              # for specific session
+ibr screenshots:cleanup                       # remove old screenshots
+ibr screenshots:cleanup --max-age 30
+ibr screenshots:view .ibr/screenshots/abc.png # view with metadata
 ```
 
 ---
@@ -287,8 +300,8 @@ npx ibr screenshots:view .ibr/screenshots/abc.png # view with metadata
 AI-powered search testing with validation context.
 
 ```bash
-npx ibr search-test http://localhost:3000
-npx ibr search-test http://localhost:3000 --query "login"
+ibr search-test http://localhost:3000
+ibr search-test http://localhost:3000 --query "login"
 ```
 
 ---
@@ -297,28 +310,30 @@ npx ibr search-test http://localhost:3000 --query "login"
 
 ```bash
 # Initialize IBR in current project
-npx ibr init
-npx ibr init --register-plugin    # also register as Claude Code plugin
+ibr init
+ibr init --skip-plugin            # do not offer to register the Claude Code plugin
 
 # Auth for protected pages
-npx ibr login http://localhost:3000   # opens browser for manual login
-npx ibr logout                        # clear saved auth
+ibr login http://localhost:3000       # saves a sign-in; scans do not use it yet, so pass --cookie-jar
+ibr logout                        # clear saved auth
 
 # Web UI dashboard
-npx ibr serve                        # opens at localhost:4200
-npx ibr serve --port 4300
+ibr serve                        # opens at localhost:4200
+ibr serve --port 4300
 ```
 
 ---
 
 ## Global Options
 
-All commands accept these:
-- `--viewport <name>` — `desktop` (default), `mobile`, `tablet`
-- `--output <dir>` — output directory (default: `.ibr/`)
-- `--threshold <percent>` — diff threshold (default: `1.0`)
-- `--json` — JSON output (where supported)
-- `--format <type>` — `text` (default), `json`, `minimal`
+Put these before the command name, for example `ibr -v mobile ask <url> "..."`:
+- `--viewport <name>`: `desktop` (default), `laptop`, `tablet`, `mobile`
+- `--output <dir>`: where IBR keeps its data (default `.ibr/`). It is not an output file
+- `--threshold <percent>`: visual difference allowed (default `1.0`)
+- `--cdp-url <url>`: use a browser that is already running
+
+JSON output differs by command: most take `--json`, `check` takes `--format json`,
+and `scan` also takes `--format compact`.
 
 ---
 
@@ -326,31 +341,31 @@ All commands accept these:
 
 ### Validate after editing UI
 ```bash
-npx ibr scan http://localhost:3000/page-i-edited
+ibr scan http://localhost:3000/page-i-edited
 # Review issues → fix → re-scan
 ```
 
 ### Regression check before shipping
 ```bash
-npx ibr start http://localhost:3000    # baseline
+ibr start http://localhost:3000    # baseline
 # Make changes...
-npx ibr check                          # compare
+ibr check                          # compare
 # If UNEXPECTED_CHANGE → investigate
 # If MATCH or EXPECTED_CHANGE → ship
 ```
 
 ### Test a form flow
 ```bash
-npx ibr session:start http://localhost:3000/form --name "form-test"
-npx ibr session:type live_XYZ "input[name=email]" "test@test.com"
-npx ibr session:click live_XYZ "button[type=submit]"
-npx ibr session:wait live_XYZ ".success-message"
-npx ibr session:screenshot live_XYZ
-npx ibr session:close live_XYZ
+ibr session:start http://localhost:3000/form --detach --name "form-test"
+ibr session:type live_XYZ "input[name=email]" "test@test.com"
+ibr session:click live_XYZ "button[type=submit]"
+ibr session:wait live_XYZ ".success-message"
+ibr session:screenshot live_XYZ
+ibr session:close live_XYZ
 ```
 
 ### Full audit before release
 ```bash
-npx ibr audit http://localhost:3000
+ibr audit http://localhost:3000
 # Fix any FAIL issues → re-audit until PASS
 ```

@@ -67,11 +67,13 @@ no secret to manage.
 
 ## Cutting a release
 
-1. Bump `package.json`, `package-lock.json`, `.claude-plugin/plugin.json`, and
-   `.codex-plugin/plugin.json` to the same version (the workflows fail the
-   release if they drift).
-2. Verify the package contents with `npm pack --dry-run --json --registry https://registry.npmjs.org`.
-3. Rehearse both publish workflows via **workflow_dispatch** with `dry_run: true`.
-4. Tag and create a GitHub Release (`vX.Y.Z`). Both publish workflows run.
-5. Watch the publish workflows and the chained GitHub Packages install
-   verification workflow before announcing the release.
+Follow [VERSIONING.md](../VERSIONING.md). Before starting, run:
+
+```bash
+npm run build:ts
+npm run validate:release
+npm pack --dry-run --json --registry https://registry.npmjs.org
+```
+
+After the release workflow finishes, confirm both publish workflows and the
+install verification workflow passed before announcing it.

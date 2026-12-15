@@ -22,14 +22,14 @@ mode: prefer
 Mode: **prefer** (soft preference)
 
 Claude will prefer IBR for UI validation, capture, and semantic interactions:
-- Design validation → `npx ibr scan <url> --json`
-- Screenshots → `npx ibr start <url>` (or `session:screenshot -s <css>` for one element)
-- HTML/DOM extraction → `npx ibr session:html <sessionId>` / `npx ibr extract <url>`
-- Regression comparison → `npx ibr check`
-- One-shot semantic interaction → `npx ibr interact <url> --action click --target "Submit"`
-- Multi-step stateful flow → `npx ibr session:start --detach`, then `session:type`/`session:click`/`session:select`/`session:press`, then `session:close`
-- Execute JS in the page → `npx ibr session:eval <sessionId> "<script>"`
-- Interaction assertions → `npx ibr test-interact <url> --action "click:button:Submit" --expect "visible:Success"`
+- Design validation → `ibr scan <url> --json`
+- Screenshots → `ibr start <url>` (or `session:screenshot -s <css>` for one element)
+- HTML/DOM extraction → `ibr session:html <sessionId>` / `ibr extract <url>`
+- Regression comparison → `ibr check`
+- One-shot semantic interaction → `ibr interact <url> --action click --target "Submit"`
+- Multi-step stateful flow → `ibr session:start --detach`, then `session:type`/`session:click`/`session:select`/`session:press`, then `session:close`
+- Execute JS in the page → `ibr session:eval <sessionId> "<script>"`
+- Interaction assertions → `ibr test-interact <url> --action "click:button:Submit" --expect "visible:Success"`
 
 Playwright MCP remains available for:
 - Native browser dialogs (alert/confirm/prompt)
@@ -50,14 +50,14 @@ IBR Preference Mode: PREFER (soft)
 Claude will prefer IBR for UI validation, capture, and semantic interactions but Playwright remains available.
 
 IBR handles:
-  ✓ Design validation      → npx ibr scan <url> --json
-  ✓ Screenshots            → npx ibr start <url> / session:screenshot -s <css>
-  ✓ HTML/DOM extraction    → npx ibr session:html <sessionId> / extract <url>
-  ✓ Comparison             → npx ibr check
-  ✓ One-shot click/type    → npx ibr interact <url> --action ...
-  ✓ Multi-step stateful flow → npx ibr session:start --detach + session:type/click/select/press
-  ✓ Execute JS in the page → npx ibr session:eval <sessionId> "<script>"
-  ✓ Assertions             → npx ibr test-interact <url> --action ... --expect ...
+  ✓ Design validation      → ibr scan <url> --json
+  ✓ Screenshots            → ibr start <url> / session:screenshot -s <css>
+  ✓ HTML/DOM extraction    → ibr session:html <sessionId> / extract <url>
+  ✓ Comparison             → ibr check
+  ✓ One-shot click/type    → ibr interact <url> --action ...
+  ✓ Multi-step stateful flow → ibr session:start --detach + session:type/click/select/press
+  ✓ Execute JS in the page → ibr session:eval <sessionId> "<script>"
+  ✓ Assertions             → ibr test-interact <url> --action ... --expect ...
 
 Playwright handles:
   ✓ Native browser dialogs (alert/confirm/prompt)
@@ -71,7 +71,7 @@ To enforce IBR-only capture: /only-use-ibr
 
 ## IBR vs Playwright Capabilities
 
-Verified against `npx ibr --help` and each command's own `--help` (2026-09-24).
+Verified against `ibr --help` and each command's own `--help` (2026-09-24).
 
 | Task | IBR command | Playwright | Use |
 |------|-------------|------------|-----|

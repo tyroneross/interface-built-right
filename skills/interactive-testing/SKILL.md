@@ -12,8 +12,8 @@ IBR can click, type, fill, and interact with elements on live pages — no Playw
 
 ## Invocation
 
-Drive this via the CLI Commands section below (`npx ibr observe/interact/extract`)
-or Bash + `npx ibr session:*`. The MCP tools named in this section exist too, but
+Drive this via the CLI Commands section below (`ibr observe/interact/extract`)
+or Bash + `ibr session:*`. The MCP tools named in this section exist too, but
 the MCP server is dormant/opt-in by default — do not assume it is connected, and
 never substitute Playwright/Puppeteer if it isn't.
 
@@ -59,8 +59,8 @@ Use persistent sessions when the test depends on current UI context:
 4. `session_read` with `what: "extract"` or `what: "state"` to verify.
 5. `session_close` when done.
 
-CLI equivalent: `npx ibr session:start <url>`, `npx ibr session:click/type/press/scroll <sessionId> ...`,
-`npx ibr session:scan|session:html|session:text <sessionId> ...`, `npx ibr session:close <sessionId>`.
+CLI equivalent: `ibr session:start <url>`, `ibr session:click/type/press/scroll <sessionId> ...`,
+`ibr session:scan|session:html|session:text <sessionId> ...`, `ibr session:close <sessionId>`.
 
 ### `flow_search` — Search/semantic search flow
 Use `flow_search` for search and semantic AI search. It can run against a URL or an existing Chrome session:
@@ -80,24 +80,24 @@ With `aiValidation: true`, IBR captures step screenshots, extracts result conten
 
 ```bash
 # See what's interactive
-npx ibr observe http://localhost:3000
+ibr observe http://localhost:3000
 
 # Click a button
-npx ibr interact http://localhost:3000 --action click --target "Submit"
+ibr interact http://localhost:3000 --action click --target "Submit"
 
 # Type in a search box
-npx ibr interact http://localhost:3000 --action type --target "Search" --value "debug"
+ibr interact http://localhost:3000 --action type --target "Search" --value "debug"
 
 # Fill a form field
-npx ibr interact http://localhost:3000 --action fill --target "Email" --value "user@test.com"
+ibr interact http://localhost:3000 --action fill --target "Email" --value "user@test.com"
 
 # Extract page structure
-npx ibr extract http://localhost:3000
+ibr extract http://localhost:3000
 ```
 
 ## Common Flows
 
-Each `npx ibr interact <url> ...` / `npx ibr extract <url>` call opens its own
+Each `ibr interact <url> ...` / `ibr extract <url>` call opens its own
 fresh page — nothing typed or clicked in one call carries over to the next.
 That's fine for a single action, but chaining several `interact` calls against
 the same URL to fill a form, open a modal, or read post-filter results is a
@@ -107,35 +107,35 @@ with `session:*` commands, which share one live page until `session:close`.
 
 ### Test search filtering
 ```bash
-npx ibr observe http://localhost:3000                                      # optional: find selectors before interacting
-SESSION_ID=$(npx ibr session:start http://localhost:3000 --detach | grep "Session started:" | awk '{print $NF}')
-npx ibr session:type $SESSION_ID "input[name=search]" "debug"
-npx ibr session:text $SESSION_ID -a ".result-item"                         # verify filtered results
-npx ibr session:close $SESSION_ID
+ibr observe http://localhost:3000                                      # optional: find selectors before interacting
+SESSION_ID=$(ibr session:start http://localhost:3000 --detach | grep "Session started:" | awk '{print $NF}')
+ibr session:type $SESSION_ID "input[name=search]" "debug"
+ibr session:text $SESSION_ID -a ".result-item"                         # verify filtered results
+ibr session:close $SESSION_ID
 ```
 
 ### Test semantic AI search
 ```bash
-npx ibr search-test http://localhost:3000 --query "pricing plan" --intent "Find the plan page a buyer would choose"
+ibr search-test http://localhost:3000 --query "pricing plan" --intent "Find the plan page a buyer would choose"
 ```
 
 ### Test modal popup
 ```bash
-SESSION_ID=$(npx ibr session:start http://localhost:3000 --detach | grep "Session started:" | awk '{print $NF}')
-npx ibr session:click $SESSION_ID "[data-testid=flowdoro-card]"            # session:click is CSS-selector only; for a one-shot accessible-name click use `interact --target`, at the cost of a fresh page
-npx ibr session:text $SESSION_ID ".modal"                                  # verify modal content appeared
-npx ibr session:press $SESSION_ID Escape                                   # or: npx ibr session:click $SESSION_ID ".modal .close"
-npx ibr session:close $SESSION_ID
+SESSION_ID=$(ibr session:start http://localhost:3000 --detach | grep "Session started:" | awk '{print $NF}')
+ibr session:click $SESSION_ID "[data-testid=flowdoro-card]"            # session:click is CSS-selector only; for a one-shot accessible-name click use `interact --target`, at the cost of a fresh page
+ibr session:text $SESSION_ID ".modal"                                  # verify modal content appeared
+ibr session:press $SESSION_ID Escape                                   # or: ibr session:click $SESSION_ID ".modal .close"
+ibr session:close $SESSION_ID
 ```
 
 ### Test form submission
 ```bash
-SESSION_ID=$(npx ibr session:start http://localhost:3000/form --detach | grep "Session started:" | awk '{print $NF}')
-npx ibr session:type $SESSION_ID "input[name=name]" "John"
-npx ibr session:type $SESSION_ID "input[name=email]" "john@test.com"
-npx ibr session:click $SESSION_ID "button[type=submit]"
-npx ibr session:text $SESSION_ID ".success-message"                        # verify submission succeeded
-npx ibr session:close $SESSION_ID
+SESSION_ID=$(ibr session:start http://localhost:3000/form --detach | grep "Session started:" | awk '{print $NF}')
+ibr session:type $SESSION_ID "input[name=name]" "John"
+ibr session:type $SESSION_ID "input[name=email]" "john@test.com"
+ibr session:click $SESSION_ID "button[type=submit]"
+ibr session:text $SESSION_ID ".success-message"                        # verify submission succeeded
+ibr session:close $SESSION_ID
 ```
 
 ## Element Resolution

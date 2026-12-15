@@ -60,7 +60,7 @@ Each scan should produce fewer issues than the previous. If issue count is not d
 
 ## Primary Tool: `ibr scan`
 
-Run `npx ibr scan <url> --json` via Bash to read the live page state (the
+Run `ibr scan <url> --json` via Bash to read the live page state (the
 `ibr scan` MCP tool does the same thing, but MCP is dormant/opt-in by default
 — use the CLI).
 
@@ -91,7 +91,7 @@ Capture a reference point before making changes, compare after to understand wha
 
 ### 1. Capture baseline
 
-Call `ibr snapshot` before starting a new feature or refactor.
+Call `ibr start` before starting a new feature or refactor.
 
 **Input:** `url` (required), `name` (required — descriptive label like "before-nav-redesign")
 
@@ -103,7 +103,7 @@ Edit components, styling, and layout. Make focused changes — avoid changing mu
 
 ### 3. Compare against baseline
 
-Call `ibr compare` after changes to understand what moved.
+Call `ibr check` after changes to understand what moved.
 
 **Returns verdicts:**
 
@@ -118,19 +118,19 @@ If unexpected changes appear, trace them to a specific edit. Revert if needed. F
 
 ### 4. Browse sessions
 
-Call `ibr list_sessions` to see all active baseline sessions. Use when picking up work after a break or switching between features.
+Call `ibr list` to see all active baseline sessions. Use when picking up work after a break or switching between features.
 
 ## Decision Tree: Which Tool to Use
 
 | User intent | Tool | Notes |
 |-------------|------|-------|
 | "Check my UI" or "does this look right" | `ibr scan` | Primary validation |
-| "I'm about to change the nav" | `ibr snapshot` | Capture before changes |
-| "Did my refactor break anything" | `ibr compare` | After changes |
-| "Show me saved baselines" | `ibr list_sessions` | Browse sessions |
-| "Scan the simulator" | `ibr native_scan` | iOS/watchOS |
-| "Scan the macOS app" | `ibr scan_macos` | macOS accessibility |
-| "List simulators" | `ibr native_devices` | Available devices |
+| "I'm about to change the nav" | `ibr start` | Capture before changes |
+| "Did my refactor break anything" | `ibr check` | After changes |
+| "Show me saved baselines" | `ibr list` | Browse sessions |
+| "Scan the simulator" | `ibr native:scan` | iOS/watchOS |
+| "Scan the macOS app" | `ibr scan:macos --app "<name>"` | macOS accessibility |
+| "List simulators" | `ibr native:devices` | Available devices |
 
 ## Native iOS/watchOS/macOS Validation
 
@@ -138,7 +138,7 @@ For Swift/SwiftUI projects, use native IBR tools against the running simulator.
 
 ### Scan the simulator
 
-Call `ibr native_scan` to extract accessibility elements and check layout constraints.
+Call `ibr native:scan` to extract accessibility elements and check layout constraints.
 
 **Input:** `device` (optional — simulator name like "Apple Watch" or "iPhone 16 Pro")
 
@@ -150,15 +150,15 @@ Call `ibr native_scan` to extract accessibility elements and check layout constr
 
 ### Native regression
 
-Call `ibr native_snapshot` before changes and `ibr native_compare` after to track simulator-level layout changes.
+Call `ibr native:start` before changes and `ibr native:check` after to track simulator-level layout changes.
 
 ### List simulators
 
-Call `ibr native_devices` to see available simulators with their current boot status. Boot the target device before scanning.
+Call `ibr native:devices` to see available simulators with their current boot status. Boot the target device before scanning.
 
 ### macOS apps
 
-Call `ibr scan_macos` to scan a running macOS application via its accessibility tree. Pass the app name as the target.
+Call `ibr scan:macos --app "<name>"` to scan a running macOS application via its accessibility tree. Pass the app name as the target.
 
 ## IBR vs Screenshot vs Interactive Session
 
@@ -166,8 +166,8 @@ Call `ibr scan_macos` to scan a running macOS application via its accessibility 
 |------|------|
 | Exact CSS values, handler wiring, a11y audit, console errors | `ibr scan` |
 | Visual coherence, rendering bugs, canvas/SVG, external design reference | Screenshot |
-| Multi-step flows requiring clicks and input before validation | `ibr session` (interactive-testing skill) |
-| Track what changed across edits | `ibr snapshot` + `ibr compare` |
+| Multi-step flows requiring clicks and input before validation | `ibr session:start --detach` (interactive-testing skill) |
+| Track what changed across edits | `ibr start` + `ibr check` |
 
 Use scan first. Add a screenshot when the user needs to see how something looks, not just what it measures. Use interactive sessions only when interaction is required before state is meaningful — form validation, search results, login-gated content.
 

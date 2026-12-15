@@ -104,15 +104,15 @@ failed or unverified effect; it does not prove that no input was delivered.
 ### CLI — the shell repro
 
 ```bash
-npx ibr native:session:start --app "TextEdit" --json
+ibr native:session:start --app "TextEdit" --json
 # { "ok": true, "exitCode": 0, "sessionId": "3f9c2e21-...", "type": "macos", ... }
 
-npx ibr native:session:action 3f9c2e21-... \
+ibr native:session:action 3f9c2e21-... \
   --action keystroke --chord "Meta+n" --json
 
-npx ibr native:session:read 3f9c2e21-... --what observe --json
+ibr native:session:read 3f9c2e21-... --what observe --json
 
-npx ibr native:session:close 3f9c2e21-... --json
+ibr native:session:close 3f9c2e21-... --json
 ```
 
 ---
@@ -189,16 +189,16 @@ accessible name, wait for the resulting state, read the tree, close:
 
 ```bash
 set -e
-SESSION_ID=$(npx ibr native:session:start --app "TextEdit" --json | jq -r '.sessionId')
+SESSION_ID=$(ibr native:session:start --app "TextEdit" --json | jq -r '.sessionId')
 
-npx ibr native:session:action "$SESSION_ID" \
+ibr native:session:action "$SESSION_ID" \
   --action click --target "New Document" \
   --wait-for "Untitled" --wait-timeout-ms 2000 --json
 echo "action exit: $?"
 
-npx ibr native:session:read "$SESSION_ID" --what observe --json
+ibr native:session:read "$SESSION_ID" --what observe --json
 
-npx ibr native:session:close "$SESSION_ID" --json
+ibr native:session:close "$SESSION_ID" --json
 ```
 
 A failed click on a missing target exits `4`; a click that succeeds at the AX

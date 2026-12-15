@@ -7,7 +7,7 @@ description: Use when validating iOS, watchOS, or macOS UI with IBR.
 
 Use the IBR CLI when the UI runs in a simulator or a macOS app instead of a browser. The MCP server is dormant/opt-in in Codex, so do not assume `native_scan`, `scan_macos`, or `native_session_*` are callable. Prefer runtime accessibility evidence over source-only assumptions.
 
-Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to the IBR plugin root, then append `dist/bin/ibr.js`. Verify it once with `node "$IBR_BIN" --version`. Do not use `npx ibr`; that unscoped package name can resolve a different npm package.
+Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to the IBR plugin root, then append `dist/bin/ibr.js`. Verify it once with `node "$IBR_BIN" --version`. Do not use `ibr`; that unscoped package name can resolve a different npm package.
 
 ## iOS And watchOS
 

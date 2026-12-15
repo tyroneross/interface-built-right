@@ -48,7 +48,7 @@ Verify that your UI implementation matches what the user described. IBR scans re
 ```bash
 # User says "make buttons blue with 16px font"
 # You build it, then validate:
-npx ibr scan http://localhost:3000/page --json
+ibr scan http://localhost:3000/page --json
 
 # Check scan output:
 # - computedStyles.backgroundColor on buttons → should be blue
@@ -74,9 +74,9 @@ console.log(understanding.availableActions);  // ['fill email', 'fill password',
 After making changes, verify nothing else broke:
 
 ```bash
-npx ibr start http://localhost:3000/dashboard --name "before-change"
+ibr start http://localhost:3000/dashboard --name "before-change"
 # ... make changes ...
-npx ibr check
+ibr check
 ```
 
 ### 5. Built-in Flow Automation
@@ -105,7 +105,7 @@ Design validation directly in your AI coding workflow.
 
 Or validate against user intent directly:
 ```bash
-npx ibr scan http://localhost:3000/settings --json
+ibr scan http://localhost:3000/settings --json
 # Read structured data to confirm implementation matches description
 ```
 
@@ -154,17 +154,17 @@ and design-focused refinement. Use Playwright for broad behavioral tests.
 ```
 1. Design and Development Phase
    └── Use IBR to plan and build the interface
-       Design contract → build UI → npx ibr scan <url> --json → refine
+       Design contract → build UI → ibr scan <url> --json → refine
 
 2. Pre-Commit
    └── Run IBR regression check on changed routes
-       npx ibr check
+       ibr check
 
 3. CI/CD Pipeline
    └── Run Playwright E2E test suite
        npx playwright test
-   └── Run IBR regression check
-       npx ibr check --all
+   └── Compare every page captured earlier with ibr scan-start
+       ibr scan-check
 
 4. Code Review
    └── Review IBR scan results for design compliance

@@ -2,6 +2,9 @@
 
 Universal AI agent guidance for Claude Code, Codex, Cursor, Copilot, Gemini CLI, and any other coding agent working in this repository.
 
+> **Have a UI task?** Run `ibr guide`. It maps each job to its commands, says what
+> they do to the user's screen, and lists every flag with `--json`.
+>
 > **Just need the commands?** Read [`docs/AGENTS-QUICKSTART.md`](docs/AGENTS-QUICKSTART.md) —
 > exact invocations, the real response shape, and the field names that are easy to
 > guess wrong. This page is orientation; that page is what to type.
@@ -18,7 +21,8 @@ measure the real parent container, render a limiting size with representative
 long content, and inspect the screenshot/AX bounds before claiming fit. A
 successful build or wide viewport scan is not container-fit evidence.
 
-- **Package:** `@tyroneross/interface-built-right` v1.5.0 (unreleased)
+- **Package:** `@tyroneross/interface-built-right`. `package.json` holds the version
+- **Runtime dependencies:** none. Third-party modules are bundled into `dist/` and listed in `THIRD-PARTY-NOTICES.md`
 - **Runtime:** Node.js >= 22, TypeScript
 - **Dual distribution:** npm package + Claude Code plugin (`.claude-plugin/plugin.json`) + Codex plugin (`.codex-plugin/plugin.json`)
 - **License:** Apache-2.0
@@ -96,15 +100,16 @@ Sensors (`scan.sensors.*`, v1.2.0):
 | `.codex-plugin/plugin.json` | Codex plugin manifest metadata and compact Codex skills path |
 | `optional-mcp/mcp.json` | Claude-shaped MCP server configuration — dormant; copy to `.mcp.json` to opt in |
 | `optional-mcp/codex-mcp.json` | Codex-shaped MCP server configuration — dormant; see `optional-mcp/README.md` to opt in |
-| `skills/` | 25 detailed skill definitions (markdown guidance loaded by Claude Code and source workflows) |
-| `.codex-plugin/skills/` | 5 compact Codex routing skills for lower token activation cost |
-| `commands/` | 32 slash command definitions |
+| `skills/` | Detailed skill definitions (markdown guidance loaded by Claude Code and source workflows) |
+| `.codex-plugin/skills/` | Compact Codex routing skills for lower token activation cost |
+| `commands/` | Slash command definitions |
 | `scripts/artifact_lint.py` | Stdlib-only artifact rule contract (39 rules). Host-neutral: any agent, hook, or CI runs it |
 | `scripts/artifact_build.py` | Stdlib-only artifact profile converter — `new` / `wrap` / `unwrap` / `info` |
 | `scripts/artifact_lint_corpus.py` | Measures rule firing rates across a corpus; the gate on promoting any heuristic to `error` |
 | `scripts/dashboard_lint.py` | Stdlib-only dashboard rule contract (8 graded `DB…` rules) — `check` / `rules` / `corpus` |
 | `scripts/dashboard_build.py` | Stdlib-only dashboard scaffold — `new` / `build`; `--check` grades and never exits 0 ungraded |
 | `scripts/dashboard_record.py` | Append-only event record backing a dashboard's captured actions (DB301–DB306) |
+| `bin/ibr` | Launcher that puts `ibr` on the path in a Claude Code plugin install |
 | `hooks/hooks.json` | Hook configuration |
 | `hooks/ibr-pre-change.sh` | PreToolUse handler |
 | `hooks/ibr-post-change.sh` | PostToolUse handler |
@@ -112,7 +117,7 @@ Sensors (`scan.sensors.*`, v1.2.0):
 | `agents/visual-iterator.md` | Design validator agent definition |
 | `references/` | iOS/macOS/web design reference files (domain option catalogs) |
 
-### Skills (25)
+### Skills
 
 | Directory | Purpose |
 |---|---|
@@ -156,7 +161,7 @@ Claude Code has one bundled Claude-style subagent:
 
 `agents/visual-iterator.md` — `design-validator`: scans live page, compares against user intent, fixes mismatches, re-scans. Max 5 iterations. Invoked for "check my UI", "verify the design", post-component builds.
 
-Codex uses compact `.codex-plugin/skills/` routing guidance plus the bundle-local `dist/bin/ibr.js` CLI. The MCP server is dormant/opt-in, so agents must not assume MCP tools are callable unless the current session actually exposes them. Do not use the unrelated unscoped `npx ibr` package. The larger `skills/` library remains the detailed Claude/source guidance surface. Do not assume Claude-style agent frontmatter is loaded by Codex; use Codex-native subagents only as the host orchestration layer, with IBR skills and CLI commands as the shared contract.
+Codex uses compact `.codex-plugin/skills/` routing guidance plus the bundle-local `dist/bin/ibr.js` CLI. The MCP server is dormant/opt-in, so agents must not assume MCP tools are callable unless the current session actually exposes them. Do not use the unrelated unscoped `ibr` package. The larger `skills/` library remains the detailed Claude/source guidance surface. Do not assume Claude-style agent frontmatter is loaded by Codex; use Codex-native subagents only as the host orchestration layer, with IBR skills and CLI commands as the shared contract.
 
 ### MCP Tools
 
@@ -164,7 +169,7 @@ These tools are available only when the optional MCP server is explicitly enable
 
 `scan` | `snapshot` | `compare` | `list_sessions` | `screenshot` | `references` | `native_scan` | `native_snapshot` | `native_compare` | `scan_macos` | `native_devices` | `native_session_start` | `native_session_read` | `native_session_action` | `native_session_close` | `validate_tokens` | `scan_static` | `scan_obsidian` | `bridge_to_source` | `interact` | `observe` | `extract` | `interact_and_verify` | `flow_search` | `flow_form` | `flow_login` | `plan_test` | `session_start` | `session_action` | `session_read` | `session_close` | `design_system` | `sim_action`
 
-### Slash Commands (14)
+### Slash Commands
 
 `/ibr:ibr` `/ibr:build` `/ibr:capture` `/ibr:screenshot` `/ibr:snapshot` `/ibr:compare` `/ibr:match` `/ibr:iterate` `/ibr:cancel-iterate` `/ibr:ui` `/ibr:artifact` `/ibr:prefer-ibr` `/ibr:only-use-ibr` `/ibr:feedback`
 
@@ -239,6 +244,7 @@ npm install          # install dependencies
 npm run build        # compile TypeScript via tsup → dist/
 npm test             # run test suite via vitest
 npm run typecheck    # tsc --noEmit
+node scripts/check-doc-commands.mjs   # check documented commands against the CLI
 npm run mcp          # run MCP server (node dist/mcp/server.js)
 ```
 

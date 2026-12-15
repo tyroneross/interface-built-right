@@ -151,16 +151,9 @@ Values are compared as computed pixel values. Set tokens to the exact resolved v
 
 ## MCP Tool (optional — requires MCP re-enabled, see `optional-mcp/README.md`)
 
-Use the `design_system` MCP tool to manage config without editing JSON directly:
-
-| Action | Description |
-|--------|-------------|
-| `get` | Return the active design system config |
-| `init` | Copy template to `.ibr/design-system.json` |
-| `set_token` | Update a specific token value |
-| `add_principle` | Add a custom principle rule |
-| `set_severity` | Change severity for a built-in principle |
-| `validate` | Check the config file for structural errors |
+The `design_system` MCP tool takes `init` (copy the template), `status` (show the
+active config) and `validate` (report active principles and severities). To change
+a token or severity, edit `.ibr/design-system.json`.
 
 ## Viewing the Active System
 
@@ -170,8 +163,6 @@ To see what design system is currently configured for a project:
 # CLI
 cat .ibr/design-system.json
 
-# MCP tool
-design_system action: "get"
 ```
 
 The scan output's `designSystem` field always reports which config was used, including the config version and name. If no config is present, `designSystem` will be `null` and no principle or token checks will run.

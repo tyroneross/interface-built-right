@@ -9,6 +9,16 @@ IBR runs on a custom CDP engine — direct Chrome DevTools Protocol over WebSock
 
 **Setup:** Add `.ibr/` to `.gitignore`
 
+## Start here
+
+```bash
+ibr guide          # pick the command for a UI job
+ibr guide --json   # the same jobs, plus every command and flag
+```
+
+Run `ibr` from your path, or `node dist/bin/ibr.js` in this repository. Never run
+`npx ibr`: that npm name belongs to an unrelated package.
+
 ## When to Use
 
 - **While building UI** — scan to see what is actually rendered and adjust in real time
@@ -18,9 +28,9 @@ IBR runs on a custom CDP engine — direct Chrome DevTools Protocol over WebSock
 
 ## Invocation: CLI first, MCP is dormant/opt-in
 
-Drive IBR through Bash and the `ibr` CLI (`npx ibr ...`, see
+Drive IBR through Bash and the `ibr` CLI (`ibr ...`, see
 `skills/cli-reference/SKILL.md`) or the programmatic API. These are the only
-surfaces auto-wired by default — IBR's MCP server is **not** auto-discovered
+surfaces on by default — IBR's MCP server is **not** auto-discovered
 (`.mcp.json` moved to `optional-mcp/`; see `optional-mcp/README.md` to
 re-enable it and restart Claude Code). If the tools below are unavailable in
 this session, that is expected — use the CLI equivalent, never Playwright or
@@ -28,24 +38,23 @@ Puppeteer.
 
 | Tool | Use For | CLI equivalent |
 |------|---------|-----------------|
-| `observe` | See all clickable/fillable elements before interacting | `npx ibr observe <url>` |
-| `interact` | Click, type, fill elements by accessible name (e.g. `interact` → action: click, target: "Submit"). `success` reflects a real expected-outcome validator — check `validator.passed`, don't assume `success` is always `true` on a no-op | `npx ibr interact <url> --action click --target "Submit"` (uses the same `validateWebAction` check) |
-| `extract` | Read page headings, buttons, inputs, links after interactions | `npx ibr extract <url>` |
-| `interact_and_verify` | Act + capture before/after element diff (elements added/removed) | `npx ibr interact <url> --action ...` (validates via the same before/after check; no separate element-diff report) |
-| `scan` | Full page analysis — CSS, handlers, a11y, console errors | `npx ibr scan <url> --json` |
-| `ask` | Ask a focused question, get a verdict + evidence (touch-target, signal-noise, token-compliance). Token-minimal alternative to scan | `npx ibr ask <url> "<question>"` |
-| `snapshot` | Capture visual baseline | `npx ibr start <url>` |
-| `compare` | Compare current vs baseline | `npx ibr check [sessionId]` |
-| `screenshot` | Capture screenshot of any URL | **MCP-only, no CLI equivalent yet.** Closest workaround: `npx ibr start <url>` (writes a screenshot into `.ibr/sessions/<id>/`, no selector/save_as support). Re-enable MCP if you need the full tool |
-| `scan_obsidian` | Mount an Obsidian plugin view in a REAL browser and scan it — computed styles, layout, touch targets, a11y. Loads Obsidian's **real `app.css`** from the local install by default, so Obsidian's own custom properties and element rules are in the cascade, and reports **layout overflow** (content rendering outside its box, naming the declaration responsible). Use this, never `scan_static`, for Obsidian views: `scan_static` is a regex parser and resolves no `var()`, layout, or `::before`. Needs `plugin_path` + `view_class`; `view_state` is the fixture, `post_mount` opens transient sheets. See `skills/obsidian-plugin-ui` | `npx ibr scan-obsidian <plugin-path> --view-class <Class> [--view-state fixture.json] --json` |
-| `native_session_action` | Cursor-free macOS/simulator session action by accessible name — click/fill/focus/etc., plus `keystroke` (live chord synthesis), `app` (live lifecycle launch/switch/quit; `quit` can fail with `osascript -128` on unsaved docs under `NSCloseAlwaysConfirmsChanges=1` — no force-quit fallback), `menuPath` (live AXMenu traversal). Same lifecycle also available as `ibr native:session:{start,read,action,close}` CLI — see `skills/native-testing` | `npx ibr native:session:action <sessionId> --action ... --target ...` |
+| `observe` | See all clickable/fillable elements before interacting | `ibr observe <url>` |
+| `interact` | Click, type, fill elements by accessible name (e.g. `interact` → action: click, target: "Submit"). `success` reflects a real expected-outcome validator — check `validator.passed`, don't assume `success` is always `true` on a no-op | `ibr interact <url> --action click --target "Submit"` (uses the same `validateWebAction` check) |
+| `extract` | Read page headings, buttons, inputs, links after interactions | `ibr extract <url>` |
+| `interact_and_verify` | Act + capture before/after element diff (elements added/removed) | `ibr interact <url> --action ...` (validates via the same before/after check; no separate element-diff report) |
+| `scan` | Full page analysis — CSS, handlers, a11y, console errors | `ibr scan <url> --json` |
+| `ask` | Ask a focused question, get a verdict + evidence (touch-target, signal-noise, token-compliance). Token-minimal alternative to scan | `ibr ask <url> "<question>"` |
+| `snapshot` | Capture visual baseline | `ibr start <url>` |
+| `compare` | Compare current vs baseline | `ibr check [sessionId]` |
+| `screenshot` | Save an image of any URL or one element | `ibr screenshot <url> page.png [--selector "<css>"] [--full-page]` |
+| `live:measure` (CLI only) | Measure an app the user already has open, read-only | `ibr --cdp-url http://127.0.0.1:9222 live:measure --selector "<css>" --json` |
+| `compare:images` (CLI only) | Compare two local PNG files | `ibr compare:images before.png after.png --json` |
+| `scan_obsidian` | Mount an Obsidian plugin view in a REAL browser and scan it — computed styles, layout, touch targets, a11y. Loads Obsidian's **real `app.css`** from the local install by default, so Obsidian's own custom properties and element rules are in the cascade, and reports **layout overflow** (content rendering outside its box, naming the declaration responsible). Use this, never `scan_static`, for Obsidian views: `scan_static` is a regex parser and resolves no `var()`, layout, or `::before`. Needs `plugin_path` + `view_class`; `view_state` is the fixture, `post_mount` opens transient sheets. See `skills/obsidian-plugin-ui` | `ibr scan-obsidian <plugin-path> --view-class <Class> [--view-state fixture.json] --json` |
+| `native_session_action` | Cursor-free macOS/simulator session action by accessible name — click/fill/focus/etc., plus `keystroke` (live chord synthesis), `app` (live lifecycle launch/switch/quit; `quit` can fail with `osascript -128` on unsaved docs under `NSCloseAlwaysConfirmsChanges=1` — no force-quit fallback), `menuPath` (live AXMenu traversal). Same lifecycle also available as `ibr native:session:{start,read,action,close}` CLI — see `skills/native-testing` | `ibr native:session:action <sessionId> --action ... --target ...` |
 
-Two MCP tools have no CLI or API equivalent at all today: the `references`
-design-library manager (list/show/delete saved captures) and the
-`design_system` mutators (`set_token`, `add_principle`, `set_severity` — reads
-are covered by the `loadDesignSystemConfig`/`runDesignSystemCheck` API exports
-or by editing `.ibr/design-system.json` directly). Re-enable MCP for those
-workflows; do not reach for a different tool.
+The `references` design-library manager is the only MCP tool with no CLI command.
+Without MCP, references are PNG files in `.ibr/references/`. Change design tokens
+and severities by editing `.ibr/design-system.json`.
 
 ## Native App Driving (macOS/iOS) — use the CLI, not MCP
 
@@ -71,15 +80,15 @@ node $BIN native:session:close s1 --json
 ## Core Workflow
 
 ```bash
-npx ibr scan <url> --json                    # read live UI data
-npx ibr start <url> --name "feature-name"    # reference point before changes
-npx ibr check                                # compare after changes
+ibr scan <url> --json                    # read live UI data
+ibr start <url> --name "feature-name"    # reference point before changes
+ibr check                                # compare after changes
 
 # Interaction (by accessible name, not CSS selectors)
-npx ibr observe <url>                        # see interactive elements
-npx ibr interact <url> --action click --target "Submit"
-npx ibr interact <url> --action type --target "Search" --value "query"
-npx ibr extract <url>                        # verify page state
+ibr observe <url>                        # see interactive elements
+ibr interact <url> --action click --target "Submit"
+ibr interact <url> --action type --target "Search" --value "query"
+ibr extract <url>                        # verify page state
 ```
 
 Verdicts: `MATCH`, `EXPECTED_CHANGE`, `UNEXPECTED_CHANGE`, `LAYOUT_BROKEN`
@@ -89,9 +98,9 @@ Verdicts: `MATCH`, `EXPECTED_CHANGE`, `UNEXPECTED_CHANGE`, `LAYOUT_BROKEN`
 CDP-direct device emulation. Pre-1.1.0 `--viewport mobile` parsed cleanly but rendered desktop; 1.1.0 fixes the preset and adds `--device`.
 
 ```bash
-npx ibr scan <url> --viewport mobile          # 390 x 844, DPR 3, mobile UA, touch on
-npx ibr scan <url> --device iphone-14         # same, explicit
-npx ibr session:start <url> --device pixel-7  # session emulating Android Chrome
+ibr scan <url> --viewport mobile          # 390 x 844, DPR 3, mobile UA, touch on
+ibr scan <url> --device iphone-14         # same, explicit
+ibr session:start <url> --device pixel-7  # session emulating Android Chrome
 ```
 
 Precedence: `--device` wins over `--viewport`. Canonical devices: `iphone-14`, `iphone-14-pro-max`, `pixel-7`, `ipad-air`, `ipad-pro-11`, `desktop-1440`. Add more in `src/devices.ts`.

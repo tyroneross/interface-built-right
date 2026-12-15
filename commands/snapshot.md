@@ -12,22 +12,22 @@ Capture a baseline before making UI changes so you can verify nothing broke afte
 
 2. Once the user provides the URL, run:
 ```bash
-npx ibr start "<url>"
+ibr start "<url>"
 ```
 
 3. Optionally add a session name for easier reference:
 ```bash
-npx ibr start "<url>" --name "<session-name>"
+ibr start "<url>" --name "<session-name>"
 ```
 
 4. To capture a specific component instead of full page:
 ```bash
-npx ibr start "<url>" --selector ".header"
+ibr start "<url>" --selector ".header"
 ```
 
 ## What This Does
 
-1. Launches headless browser (Playwright)
+1. Opens a headless Chrome page through IBR's own engine
 2. Navigates to the URL
 3. Waits for network idle
 4. Captures baseline screenshot and page state
@@ -42,8 +42,8 @@ Run this BEFORE making UI changes. The baseline captures the current state so yo
 
 | Goal | Command |
 |------|---------|
-| **Validate implementation matches user description** | `npx ibr scan <url> --json` (supporting audit workflow) |
-| **Check nothing broke after changes** | `npx ibr start` → changes → `npx ibr check` (this command) |
+| **Validate implementation matches user description** | `ibr scan <url> --json` (supporting audit workflow) |
+| **Check nothing broke after changes** | `ibr start` → changes → `ibr check` (this command) |
 
 ## Next Steps
 

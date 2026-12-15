@@ -10,19 +10,19 @@ Compare the current state of a page against its baseline screenshot.
 
 1. First, list available sessions:
 ```bash
-npx ibr list
+ibr list
 ```
 
 2. If multiple sessions exist, ask the user: **"Which session would you like to compare?"** (show session IDs)
 
 3. Run the comparison (uses most recent session if no ID specified):
 ```bash
-npx ibr check
+ibr check
 ```
 
 Or with specific session:
 ```bash
-npx ibr check <session-id> --format json
+ibr check <session-id> --format json
 ```
 
 If no sessions exist, inform the user to capture a snapshot first with `/ibr:snapshot`.
