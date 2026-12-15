@@ -142,7 +142,7 @@ export const GUIDE_JOBS: readonly GuideJob[] = [
     ],
     effect: 'match and spec:check open their own headless page. compare:images reads two local files.',
     needs: `${CHROME}, except for compare:images`,
-    check: 'match and compare:images compare pixels. spec:check compares the sizes, text and styles you wrote down, and exits 2 when it could measure only some of them.',
+    check: 'match can pass a small layout shift, because it scores overall likeness. For the exact pixels that moved, take two screenshots and run compare:images. spec:check compares the sizes, text and styles you wrote down, and exits 2 when it could measure only some of them.',
   },
   {
     id: 'recover',
@@ -179,7 +179,8 @@ export function listCommands(program: Command): { name: string; aliases: string[
 
 export function formatGuide(jobs: readonly GuideJob[]): string {
   return jobs.map(job => [
-    `${job.id}: ${job.job}`,
+    `Job: ${job.job}`,
+    `  More:   ibr guide ${job.id}`,
     ...job.commands.map(command => `    ${command}`),
     `  Effect: ${job.effect}`,
     `  Needs:  ${job.needs}`,

@@ -37,6 +37,11 @@ describe('ibr guide', () => {
     expect(bad.stderr).toContain('audit-page');
   });
 
+  it('never prints a job name as if it were a command', () => {
+    const text = run('guide');
+    for (const job of GUIDE_JOBS) expect(text).not.toMatch(new RegExp(`^${job.id}`, 'm'));
+  });
+
   it('is named at the top level of --help', () => {
     expect(run('--help')).toContain('ibr guide');
   });
