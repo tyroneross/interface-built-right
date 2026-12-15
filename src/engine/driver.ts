@@ -3,6 +3,7 @@
  * Orchestrates CDP domains into a purpose-built API.
  */
 
+import { ConnectTimeoutError } from './net-timeout.js'
 import { CdpConnection } from './cdp/connection.js'
 import { BrowserManager, type BrowserMode, type BrowserOptions } from './cdp/browser.js'
 import { acquireSharedChrome, shouldUseSharedChrome, type SharedChromeLease } from './cdp/shared-browser.js'
@@ -478,7 +479,19 @@ export class EngineDriver implements BrowserDriver {
 
   private async connectToBrowser(wsUrl: string, progress: (step: string) => void): Promise<void> {
     progress('opening CDP websocket')
-    await this.conn.connect(wsUrl)
+    // Chrome can answer its HTTP endpoint and still refuse the first socket.
+    // Opening a socket changes nothing, so try again before giving up. A
+    // timeout is not retried: that already waited its full deadline.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.conn.connect(wsUrl)
+        break
+      } catch (error) {
+        if (attempt === 3 || error instanceof ConnectTimeoutError) throw error
+        progress(`CDP websocket refused (attempt ${attempt}); retrying`)
+        await new Promise(resolve => setTimeout(resolve, attempt * 250))
+      }
+    }
     progress('CDP websocket open')
     this.target = new TargetDomain(this.conn)
   }
