@@ -9622,7 +9622,16 @@ var EngineDriver = class _EngineDriver {
   }
   async connectToBrowser(wsUrl, progress) {
     progress("opening CDP websocket");
-    await this.conn.connect(wsUrl);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.conn.connect(wsUrl);
+        break;
+      } catch (error) {
+        if (attempt === 3 || error instanceof ConnectTimeoutError) throw error;
+        progress(`CDP websocket refused (attempt ${attempt}); retrying`);
+        await new Promise((resolve2) => setTimeout(resolve2, attempt * 250));
+      }
+    }
     progress("CDP websocket open");
     this.target = new TargetDomain(this.conn);
   }

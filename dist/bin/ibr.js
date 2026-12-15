@@ -9770,6 +9770,7 @@ var import_pngjs, AUTO_RESOLVE_MIN_SCORE, AUTO_RESOLVE_MIN_MARGIN, AUTO_RESOLVE_
 var init_driver = __esm({
   "src/engine/driver.ts"() {
     "use strict";
+    init_net_timeout();
     init_connection();
     init_browser();
     init_shared_browser();
@@ -9955,7 +9956,16 @@ var init_driver = __esm({
       }
       async connectToBrowser(wsUrl, progress) {
         progress("opening CDP websocket");
-        await this.conn.connect(wsUrl);
+        for (let attempt = 1; ; attempt++) {
+          try {
+            await this.conn.connect(wsUrl);
+            break;
+          } catch (error62) {
+            if (attempt === 3 || error62 instanceof ConnectTimeoutError) throw error62;
+            progress(`CDP websocket refused (attempt ${attempt}); retrying`);
+            await new Promise((resolve12) => setTimeout(resolve12, attempt * 250));
+          }
+        }
         progress("CDP websocket open");
         this.target = new TargetDomain(this.conn);
       }
@@ -38874,7 +38884,7 @@ async function enrichButtonListeners(page, buttons, buttonIndexes) {
         if (has(node, ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'])) return true;
         const path = chain(node);
         if (path.some((n) => has(n, ['click']) || (n.nodeType === 1 && reactClick(n)))) return true;
-        if (node.form && chain(node.form).some((n) => has(n, ['submit']) || (n.nodeType === 1 && typeof n.onsubmit === 'function'))) return true;
+        if (node.form && node.type === 'submit' && chain(node.form).some((n) => has(n, ['submit']) || (n.nodeType === 1 && typeof n.onsubmit === 'function'))) return true;
         return false;
       });
     })()`;
@@ -38928,7 +38938,7 @@ async function testInteractivity(page) {
       if (form && type === "submit") {
         const formMethod = (control.getAttribute("formmethod") || "").toLowerCase();
         const method = (form.getAttribute("method") || "").toLowerCase();
-        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method === "dialog") return true;
+        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method) return true;
       }
       if (form && type === "reset") return true;
       if (el.hasAttribute("popovertarget") || el.hasAttribute("commandfor")) return true;
@@ -41207,7 +41217,7 @@ async function extractInteractiveElements(page, fullText = false) {
       if (form && (type === "submit" || tag === "input" && type === "image")) {
         const formMethod = (control.getAttribute("formmethod") || "").toLowerCase();
         const method = (form.getAttribute("method") || "").toLowerCase();
-        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method === "dialog") return true;
+        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method) return true;
       }
       if (form && type === "reset") return true;
       if (el.hasAttribute("popovertarget") || el.hasAttribute("commandfor")) return true;
@@ -50928,8 +50938,8 @@ async function* askStream(url2, question, options = {}) {
   } else {
     if (typeof options.screenshot === "string" || options.screenshot === true) {
       const { mkdir: mkdir34 } = await import("fs/promises");
-      const { dirname: dirname17 } = await import("path");
-      if (screenshotPath) await mkdir34(dirname17(screenshotPath), { recursive: true });
+      const { dirname: dirname18 } = await import("path");
+      if (screenshotPath) await mkdir34(dirname18(screenshotPath), { recursive: true });
     }
     const result = await scan(url2, {
       viewport: options.viewport ?? "desktop",
@@ -72166,7 +72176,7 @@ var GUIDE_JOBS = [
     job: "Compare the page with a mockup image or a written design specification",
     commands: [
       "ibr match <mockup.png> <url> --json",
-      "ibr spec:new --help",
+      'ibr spec:new --title "<title>" --view <view> --route <path> --width 1200 --height 800 --out spec.json',
       "ibr spec:check <spec.json> <view> --url <url> --json",
       "ibr compare:images <before.png> <after.png> --json"
     ],
@@ -72190,10 +72200,14 @@ var GUIDE_JOBS = [
   }
 ];
 function listCommands(program3) {
-  return program3.commands.map((command) => ({
-    name: command.name(),
+  const all = (parent, prefix) => parent.commands.flatMap((command) => {
+    const name = `${prefix}${command.name()}`;
+    return [{ command, name }, ...all(command, `${name} `)];
+  });
+  return all(program3, "").map(({ command, name }) => ({
+    name,
     aliases: command.aliases(),
-    usage: `ibr ${command.name()} ${command.usage()}`.trim(),
+    usage: `ibr ${name} ${command.usage()}`.trim(),
     description: command.description(),
     options: command.options.map((option) => option.flags)
   })).sort((a, b) => a.name.localeCompare(b.name));
@@ -72234,14 +72248,25 @@ init_capture();
 init_schemas3();
 function registerScreenshotCommand(program3, connection) {
   program3.command("screenshot <url> [file]").description("Save a PNG of any URL, or of one element, and print its path. Set the size with the top-level -v/--viewport").option("-s, --selector <css>", "Capture only this element").option("--full-page", "Capture the whole scrollable page instead of the viewport").option("-w, --wait-for <selector>", "Wait for this element first").option("--delay <ms>", "Extra settling time (default: 500 for local pages, 2000 for others)").option("--force", "Replace the file if it exists").option("--json", "Output as JSON").action(async (url2, file2, options) => {
+    let reserved;
     try {
+      if (options.selector && options.fullPage) throw new Error("Use --selector or --full-page, not both.");
       const viewportName = String(program3.opts().viewport ?? "desktop");
       const viewport = VIEWPORTS[viewportName];
       if (!viewport) throw new Error(`Unknown viewport "${viewportName}". Use one of: ${Object.keys(VIEWPORTS).join(", ")}`);
       const delay2 = options.delay === void 0 ? void 0 : Number(options.delay);
       if (delay2 !== void 0 && (!Number.isFinite(delay2) || delay2 < 0)) throw new Error("--delay must be zero or more milliseconds.");
       const output2 = (0, import_node_path8.resolve)(file2 ?? (0, import_node_path8.join)(String(program3.opts().output ?? ".ibr"), "screenshots", `capture-${Date.now()}.png`));
-      if ((0, import_node_fs4.existsSync)(output2) && !options.force) throw new Error(`${output2} already exists. Choose another name, or pass --force to replace it.`);
+      (0, import_node_fs4.mkdirSync)((0, import_node_path8.dirname)(output2), { recursive: true });
+      if (!options.force) {
+        try {
+          (0, import_node_fs4.closeSync)((0, import_node_fs4.openSync)(output2, "wx"));
+          reserved = output2;
+        } catch (error62) {
+          if (error62.code !== "EEXIST") throw error62;
+          throw new Error(`${output2} already exists. Choose another name, or pass --force to replace it.`);
+        }
+      }
       const local = /^(file:|https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$))/.test(url2);
       await captureScreenshot({
         url: url2,
@@ -72255,8 +72280,10 @@ function registerScreenshotCommand(program3, connection) {
         delay: delay2 ?? (local ? 500 : 2e3),
         ...connection()
       });
+      reserved = void 0;
       console.log(options.json ? JSON.stringify({ url: url2, path: output2, viewport: { name: viewport.name, width: viewport.width, height: viewport.height }, selector: options.selector ?? null, fullPage: Boolean(options.fullPage) }) : output2);
     } catch (error62) {
+      if (reserved) (0, import_node_fs4.rmSync)(reserved, { force: true });
       console.error("Error:", error62 instanceof Error ? error62.message : error62);
       process.exit(EXIT_TOOL_ERROR);
     }
@@ -75314,9 +75341,9 @@ program2.command("native:scan [device]").description("Scan a running simulator f
         );
         if (annotated) fixGuide.screenshot = annotated;
       }
-      const { mkdirSync: mkdirSync8, writeFileSync: writeFileSync9 } = await import("fs");
+      const { mkdirSync: mkdirSync9, writeFileSync: writeFileSync9 } = await import("fs");
       const guidePath = (0, import_path44.join)(outputDir, "native", "fix-guide.json");
-      mkdirSync8((0, import_path44.join)(outputDir, "native"), { recursive: true });
+      mkdirSync9((0, import_path44.join)(outputDir, "native"), { recursive: true });
       writeFileSync9(guidePath, JSON.stringify(fixGuide, null, 2));
       if (options.json) {
         console.log(JSON.stringify(fixGuide, null, 2));
@@ -76088,8 +76115,8 @@ program2.command("compare-browsers <url>").description("Scan in Chrome and Safar
       diffPercent = Math.round(pixelDiff / (w * h) * 1e4) / 100;
       if (options.saveDiff) {
         const { writeFile: writeFile25, mkdir: mkdirFs } = await import("fs/promises");
-        const { dirname: dirname17 } = await import("path");
-        await mkdirFs(dirname17(options.saveDiff), { recursive: true });
+        const { dirname: dirname18 } = await import("path");
+        await mkdirFs(dirname18(options.saveDiff), { recursive: true });
         await writeFile25(options.saveDiff, PNG8.sync.write(diff));
         diffSaved = true;
       }

@@ -31639,6 +31639,7 @@ var import_pngjs, AUTO_RESOLVE_MIN_SCORE, AUTO_RESOLVE_MIN_MARGIN, AUTO_RESOLVE_
 var init_driver = __esm({
   "src/engine/driver.ts"() {
     "use strict";
+    init_net_timeout();
     init_connection();
     init_browser();
     init_shared_browser();
@@ -31824,7 +31825,16 @@ var init_driver = __esm({
       }
       async connectToBrowser(wsUrl, progress) {
         progress("opening CDP websocket");
-        await this.conn.connect(wsUrl);
+        for (let attempt = 1; ; attempt++) {
+          try {
+            await this.conn.connect(wsUrl);
+            break;
+          } catch (error62) {
+            if (attempt === 3 || error62 instanceof ConnectTimeoutError) throw error62;
+            progress(`CDP websocket refused (attempt ${attempt}); retrying`);
+            await new Promise((resolve4) => setTimeout(resolve4, attempt * 250));
+          }
+        }
         progress("CDP websocket open");
         this.target = new TargetDomain(this.conn);
       }
@@ -34661,7 +34671,7 @@ async function extractInteractiveElements(page, fullText = false) {
       if (form && (type === "submit" || tag === "input" && type === "image")) {
         const formMethod = (control.getAttribute("formmethod") || "").toLowerCase();
         const method = (form.getAttribute("method") || "").toLowerCase();
-        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method === "dialog") return true;
+        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method) return true;
       }
       if (form && type === "reset") return true;
       if (el.hasAttribute("popovertarget") || el.hasAttribute("commandfor")) return true;
@@ -35490,7 +35500,7 @@ async function enrichButtonListeners(page, buttons, buttonIndexes) {
         if (has(node, ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'])) return true;
         const path = chain(node);
         if (path.some((n) => has(n, ['click']) || (n.nodeType === 1 && reactClick(n)))) return true;
-        if (node.form && chain(node.form).some((n) => has(n, ['submit']) || (n.nodeType === 1 && typeof n.onsubmit === 'function'))) return true;
+        if (node.form && node.type === 'submit' && chain(node.form).some((n) => has(n, ['submit']) || (n.nodeType === 1 && typeof n.onsubmit === 'function'))) return true;
         return false;
       });
     })()`;
@@ -35544,7 +35554,7 @@ async function testInteractivity(page) {
       if (form && type === "submit") {
         const formMethod = (control.getAttribute("formmethod") || "").toLowerCase();
         const method = (form.getAttribute("method") || "").toLowerCase();
-        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method === "dialog") return true;
+        if (control.getAttribute("formaction") || formMethod === "dialog" || form.getAttribute("action") || method) return true;
       }
       if (form && type === "reset") return true;
       if (el.hasAttribute("popovertarget") || el.hasAttribute("commandfor")) return true;
