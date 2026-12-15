@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -37,6 +37,16 @@ describe('ibr screenshot', () => {
     expect(result.status, result.stderr).toBe(0);
     expect(size(join(dir, 'card.png'))).toEqual({ width: 200, height: 80 });
   }, 120_000);
+
+  it('leaves no file behind when the capture fails', () => {
+    const result = run('screenshot', url, 'missing.png', '--selector', '#nope');
+    expect(result.status).toBe(2);
+    expect(existsSync(join(dir, 'missing.png'))).toBe(false);
+  }, 120_000);
+
+  it('rejects --selector with --full-page', () => {
+    expect(run('screenshot', url, 'both.png', '--selector', '#card', '--full-page').status).toBe(2);
+  });
 
   it('rejects an unknown viewport with exit 2', () => {
     expect(run('-v', 'watch', 'screenshot', url).status).toBe(2);

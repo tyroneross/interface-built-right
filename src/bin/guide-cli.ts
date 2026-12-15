@@ -136,7 +136,7 @@ export const GUIDE_JOBS: readonly GuideJob[] = [
     job: 'Compare the page with a mockup image or a written design specification',
     commands: [
       'ibr match <mockup.png> <url> --json',
-      'ibr spec:new --help',
+      'ibr spec:new --title "<title>" --view <view> --route <path> --width 1200 --height 800 --out spec.json',
       'ibr spec:check <spec.json> <view> --url <url> --json',
       'ibr compare:images <before.png> <after.png> --json',
     ],
@@ -161,11 +161,16 @@ export const GUIDE_JOBS: readonly GuideJob[] = [
 ];
 
 export function listCommands(program: Command): { name: string; aliases: string[]; usage: string; description: string; options: string[] }[] {
-  return program.commands
-    .map(command => ({
-      name: command.name(),
+  const all = (parent: Command, prefix: string): { command: Command; name: string }[] =>
+    parent.commands.flatMap(command => {
+      const name = `${prefix}${command.name()}`;
+      return [{ command, name }, ...all(command, `${name} `)];
+    });
+  return all(program, '')
+    .map(({ command, name }) => ({
+      name,
       aliases: command.aliases(),
-      usage: `ibr ${command.name()} ${command.usage()}`.trim(),
+      usage: `ibr ${name} ${command.usage()}`.trim(),
       description: command.description(),
       options: command.options.map(option => option.flags),
     }))

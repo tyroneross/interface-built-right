@@ -15,7 +15,7 @@ for (const { name, aliases, options } of JSON.parse(cli(['guide', '--json'])).co
   for (const known of [name, ...aliases]) commands.set(known, options);
 }
 const globalFlags = new Set(flagsIn(cli(['--help']).split('Commands:')[0]));
-const groups = new Set([...commands].filter(([name]) => /\n {2}help \[command\]/.test(cli([name, '--help']))).map(([name]) => name));
+const groups = new Set([...commands.keys()].filter(name => name.includes(' ')).map(name => name.split(' ')[0]));
 
 // Dated records describe the CLI as it was. They are history, not instructions.
 const HISTORY = /^(archive|docs\/(strategy|research|maintenance|superpowers|releases|_)|CHANGELOG|VERSIONING|mockups|examples|test)/;
@@ -55,14 +55,20 @@ function problem(snippet) {
     if (!globalFlags.has(flag)) return `unknown global flag ${flag}`;
     at += ['--help', '-h', '--version', '-V'].includes(flag) ? 1 : 2;
   }
-  const name = words[at];
+  let name = words[at];
   if (!name || !/^[a-z][a-z:_-]*[a-z]$/.test(name)) return null;
   if (name === 'help') return null;
   if (!commands.has(name)) return `no command "${name}"`;
-  if (groups.has(name)) return null;
-  const known = new Set([...commands.get(name).flatMap(flagsIn), ...globalFlags]);
+  if (groups.has(name)) {
+    const next = words[at + 1];
+    if (!next || /^(VALUE|\.|\[|help$|--help$)/.test(next)) return null;
+    name = `${name} ${next}`;
+    at++;
+    if (!commands.has(name)) return `no command "${name}"`;
+  }
+  const known = new Set(['-h', '--help', ...commands.get(name).flatMap(flagsIn), ...globalFlags]);
   for (const word of words.slice(at + 1)) {
-    const flag = word.match(/^\[?(--[a-z][\w-]*)/)?.[1];
+    const flag = word.match(/^\[?(--[a-z][\w-]*|-[a-zA-Z](?![\w-]))/)?.[1];
     if (flag && !known.has(flag)) return `"${name}" has no flag ${flag}`;
   }
   return null;

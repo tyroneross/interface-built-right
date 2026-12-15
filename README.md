@@ -43,7 +43,8 @@ ibr guide --json           # the same jobs, plus every command and flag
 Three rules prevent most mistakes:
 
 1. **Read the verdict, not only the exit code.** `scan` exits 0 for PASS and for
-   ISSUES, 1 for FAIL, and 2 when the page was never scanned.
+   ISSUES, 1 for FAIL, and 2 when the page was never scanned. `PARTIAL` means some
+   checks could not run, so it is not a pass.
 2. **An action that was delivered is not an action that worked.** Use
    `--wait-for`, or read the screen again.
 3. **Know whose screen you are changing.** Page commands open a separate
