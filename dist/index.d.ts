@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from './v4/classic/external.cjs';
 import { ChildProcessWithoutNullStreams } from 'child_process';
 
 /**
