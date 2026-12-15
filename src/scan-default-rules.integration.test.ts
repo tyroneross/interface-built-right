@@ -297,15 +297,18 @@ describe('scan default rules — planted-defect regression', () => {
     expect((cc!.measured ?? 0) + (cc!.assumedWhiteBackground ?? 0)).toBeGreaterThan(0);
   }, 60_000);
 
-  // Silence is the failure mode. With no opaque ancestor the scan assumes white
-  // — the same contract src/live/measure.ts carries — and labels the finding.
-  it('assumes white and says so when no opaque background resolves', async () => {
+  // Silence is the failure mode. With no opaque ancestor the scan reads the
+  // browser's own canvas colour (since 8cdb948), so the text is measured, not
+  // graded against an assumed white page, and the finding needs no caveat.
+  it('measures against the browser canvas when no opaque background resolves', async () => {
     const result = await scan(`${baseUrl}/no-background`, { projectDir });
 
-    expect(result.contrastCoverage?.assumedWhiteBackground).toBeGreaterThan(0);
+    expect(result.contrastCoverage?.measured).toBeGreaterThan(0);
+    expect(result.contrastCoverage?.assumedWhiteBackground).toBe(0);
     const aa = findings(result, 'wcag-aa-contrast');
     expect(aa.length).toBeGreaterThan(0);
-    expect(aa[0].description).toContain('assumed white page background');
+    expect(aa[0].description).toContain('1.35:1');
+    expect(aa[0].description).not.toContain('assumed white');
   }, 60_000);
 
   // AUDIT f1 — isLargeText read fontSize/fontWeight that extract.ts never

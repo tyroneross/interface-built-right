@@ -1,0 +1,5 @@
+#!/bin/sh
+# Claude Code puts a plugin's bin/ on the Bash PATH, so agents can run `ibr`
+# from a plugin install. npm installs link dist/bin/ibr.js directly instead.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || exit 2
+exec node "$here/../dist/bin/ibr.js" "$@"
