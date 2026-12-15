@@ -77,6 +77,14 @@ class ViewCheckTests(unittest.TestCase):
             ["dashboard_lint", "universal_view", "ibr_desktop", "ibr_phone"],
         )
 
+    def test_needs_nothing_outside_ibr(self) -> None:
+        with mock.patch.dict(os.environ):
+            os.environ.pop("UNIVERSAL_VIEW_PY", None)
+            self.env.pop("UNIVERSAL_VIEW_PY")
+            code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([c["check"] for c in out["checks"]], ["dashboard_lint", "ibr_desktop", "ibr_phone"])
+
     def test_phone_only_error_fails_and_names_the_element(self) -> None:
         code, out = self.run_check(FAKE_PHONE_ISSUES=json.dumps([ERROR]))
         self.assertEqual(code, 1)

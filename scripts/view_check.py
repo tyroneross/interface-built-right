@@ -4,16 +4,18 @@
 
 Delivering an HTML view used to take four commands (two linters, two rendered
 scans) and a by-hand filter for contrast notes above the AA floor. Agents skipped
-steps or reported one check as "verified". This runs all four and prints one
+steps or reported one check as "verified". This runs them all and prints one
 PASS or FAIL.
 
     python3 scripts/view_check.py check <file.html> [--json]
 
 Checks, in order:
   1. dashboard_lint.py check        (this repo; the primary grader)
-  2. universal_view.py check        (standalone-document contract, if installed)
-  3. ibr scan at desktop width
-  4. ibr scan at phone width (390px)
+  2. ibr scan at desktop width
+  3. ibr scan at phone width (390px)
+
+Set UNIVERSAL_VIEW_PY to the path of another linter that accepts
+`check <file.html>` to run it as well. Nothing outside IBR is needed otherwise.
 
 A check that cannot run is reported as SKIPPED with the reason and fails the
 verdict unless --allow-skips is passed: a view that was not rendered was not
@@ -35,7 +37,6 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-DEFAULT_UNIVERSAL_VIEW = Path.home() / "personal-llm-wiki/Wiki/tools/scripts/universal_view.py"
 SEVERITY_RANK = {"info": 0, "warn": 1, "warning": 1, "error": 2}
 SCAN_TIMEOUT_SECONDS = 120
 
@@ -135,11 +136,12 @@ def check(args: argparse.Namespace) -> int:
     if not target.is_file():
         print(f"view_check: {target} is not a file", file=sys.stderr)
         return 2
-    universal = Path(os.environ.get("UNIVERSAL_VIEW_PY", DEFAULT_UNIVERSAL_VIEW))
+    extra_linter = os.environ.get("UNIVERSAL_VIEW_PY")
     results: list[dict[str, Any]] = [
         run_linter("dashboard_lint", HERE / "dashboard_lint.py", target),
-        run_linter("universal_view", universal, target),
     ]
+    if extra_linter:
+        results.append(run_linter("universal_view", Path(extra_linter).expanduser(), target))
     if args.no_scan:
         results.append({"check": "ibr_scan", "status": "skipped", "reason": "--no-scan"})
     else:
