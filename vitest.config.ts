@@ -31,5 +31,9 @@ export default defineConfig({
       ...(process.env.IBR_UNIT_ONLY ? BROWSER_INTEGRATION : []),
     ],
     fileParallelism: false,
+    // Many files drive a real Chrome, which is slow to start and stop on a CI
+    // machine. These are limits on a hang; tests that promise a speed measure it.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });

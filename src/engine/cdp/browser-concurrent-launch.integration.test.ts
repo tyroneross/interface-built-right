@@ -42,7 +42,7 @@ describe('BrowserManager.launch — concurrent launches on the shared default pr
   afterAll(() => {
     if (realHome !== undefined) process.env.HOME = realHome
     else delete process.env.HOME
-    rmSync(fakeHome, { recursive: true, force: true })
+    rmSync(fakeHome, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
   })
 
   it('brings up all 4 concurrent launches successfully, each independently usable, then releases the profile lock', async () => {
