@@ -9,6 +9,8 @@ user-invocable: false
 
 Run structured post-build audits against live pages and native simulators. Validation is distinct from implementation — it is a deliberate verification pass after work is complete, not an inline check during building. The goal is to surface issues that implementation scanning may have missed and confirm the build matches spec.
 
+For web preferences involving action alignment, supporting text, score or label proximity, or relative heading sizes, use the [layout check](../../references/layout-check.md) with `scripts/layout-check.mjs` in a live IBR session. Choose the component and applicable relationship first. Report measured matches, concerns and missing evidence separately from accessibility. Confirm emphasis, content usefulness and gradient distraction in the actual pixels.
+
 ## Scope of Validation
 
 A full validation pass covers:

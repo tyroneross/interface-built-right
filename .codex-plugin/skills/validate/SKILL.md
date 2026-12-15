@@ -24,6 +24,8 @@ Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to t
 
 Prefer one read-only scan for initial validation; inspect its saved evidence before scanning again. Use semantic observe/extract for targeted questions. Use computer interaction only when the requested behavior requires it, and never choose or submit a person's live Groundwork decisions to test the interface. Test writes in isolated fixtures.
 
+For web preferences involving action alignment, supporting text, score or label proximity, or relative heading sizes, use the [layout check](../../../references/layout-check.md) with `scripts/layout-check.mjs` in a live IBR session. Choose the component and applicable relationship first. Report measured matches, concerns and missing evidence separately from accessibility. Confirm emphasis, content usefulness and gradient distraction in the actual pixels.
+
 ## Audit Order
 
 1. Read the user request and any `.ibr/builds/<topic>/design-intent.json`.
