@@ -47,6 +47,8 @@ import { mergeCliConfig, normalizeFileConfig } from './cli-config.js';
 import { formatUserActionRequired } from '../session-hard-wall.js';
 import { configuredSessionIdleMs, OWNER_CHECK_MS } from '../session-idle.js';
 import { registerExternalActionEvidenceCommand } from './external-action-evidence-cli.js';
+import { registerGuideCommand } from './guide-cli.js';
+import { registerImageCompareCommands } from './image-compare-cli.js';
 import { registerDesignSpecCommands } from './design-spec-cli.js';
 
 // Top-level safety net: an exception or rejection that escapes every
@@ -379,6 +381,7 @@ program
 // Copy-paste recipes on `ibr --help`. Every command below was run against a
 // real page (https://example.com) from source before being written here —
 // see the T-01 return report for what was exercised.
+program.addHelpText('before', 'Not sure which command to use? Run: ibr guide\n');
 program.addHelpText('after', `
 Recipes:
   Scan at two viewports:
@@ -1604,7 +1607,7 @@ program
       console.log('');
       console.log('Alternatives:');
       console.log('  - Clone the IBR repo and run `npm run ui`.');
-      console.log('  - Use `mcp__plugin_ibr_ibr__screenshot` for visual checks.');
+      console.log('  - Run `ibr check --format json` to read the comparison here.');
       console.log('  - Open the comparison artifacts directly:');
 
       try {
@@ -2080,12 +2083,11 @@ program
         await new Promise<void>((resolve) => {
           let cleanedUp = false;
           let idleTimer: ReturnType<typeof setInterval> | undefined;
-          let ownerTimer: ReturnType<typeof setInterval> | undefined;
           const cleanup = async () => {
             if (cleanedUp) return;
             cleanedUp = true;
             if (idleTimer) clearInterval(idleTimer);
-            if (ownerTimer) clearInterval(ownerTimer);
+            clearInterval(ownerTimer);
             console.log('\nShutting down browser server...');
             try { await driver.close(); } catch { /* best effort */ }
             // Remove the manifest we wrote. Without this every terminated
@@ -2119,7 +2121,7 @@ program
           // Independent of idle: an owner whose manifest was removed or taken
           // over can no longer be reached by any IBR command (and has no
           // activity clock), so it would hold its browser forever.
-          ownerTimer = setInterval(() => {
+          const ownerTimer = setInterval(() => {
             void manifestOwnedBy(outputDir, process.pid).then((owned) => {
               if (!cleanedUp && owned === false) {
                 console.log('\nThe browser-server manifest no longer names this process; closing its browser.');
@@ -5668,7 +5670,9 @@ program
 // command bodies + the cross-process session store live in
 // src/bin/native-session-cli.ts / src/native/session-store.ts.
 registerNativeSessionCommands(program);
+registerImageCompareCommands(program);
 registerExternalActionEvidenceCommand(program);
 registerDesignSpecCommands(program);
+registerGuideCommand(program);
 
 program.parse();
