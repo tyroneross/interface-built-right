@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -80,6 +80,23 @@ try {
       throw new Error(`${label} does not run without node_modules:\n${result.stderr || result.error?.message}`);
     }
   }
+  // Compile a consumer the way a TypeScript project would.
+  writeFileSync(join(isolated, 'consumer.ts'), [
+    `import { scan, type ScanResult } from './dist/index.js';`,
+    `import { EngineDriver } from './dist/engine/index.js';`,
+    `const result: Promise<ScanResult> = scan('http://localhost');`,
+    `const verdict: 'PASS' | 'ISSUES' | 'PARTIAL' | 'FAIL' = (await result).verdict;`,
+    `export { verdict, EngineDriver };`,
+  ].join('\n'));
+  writeFileSync(join(isolated, 'tsconfig.json'), JSON.stringify({
+    compilerOptions: {
+      strict: true, noEmit: true, target: 'es2022', module: 'esnext', moduleResolution: 'bundler',
+      typeRoots: [join(repositoryRoot, 'node_modules', '@types')], types: ['node'],
+    },
+    files: ['consumer.ts', 'dist/index.d.mts', 'dist/engine/index.d.mts'],
+  }));
+  const compiled = spawnSync(process.execPath, [join(repositoryRoot, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', isolated], { encoding: 'utf8' });
+  if (compiled.status !== 0) throw new Error(`The published types do not compile:\n${compiled.stdout}`);
   for (const types of [at('index.d.ts'), at('engine', 'index.d.ts')]) {
     const external = [...readFileSync(types, 'utf8').matchAll(/^(?:import|export)\b[^'"\n]*\bfrom ['"]([^'".][^'"]*)['"]/gm)]
       .map(match => match[1])
