@@ -19,7 +19,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync } from 'fs';
+import { mkdtempSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import type { MacOSAXElement, MacOSWindowInfo } from '../native/types.js';
@@ -373,6 +373,28 @@ describe('handleComputerUse', () => {
     expect(res.text).toContain('+ e2 StaticText "About"');
   });
 
+  it('keeps simulator evidence and fails a repeated click with no AX effect', async () => {
+    const refsDir = mkdtempSync(join(tmpdir(), 'ibr-cu-summary-'));
+    try {
+      let reads = 0;
+      const deps = {
+        ...fakeDeps(new FakeBackend(), { sim: { type: 'simulator', device: { udid: 'U1', name: 'iPhone' }, createdAt: 1 } }),
+        refsDir, settleIntervalMs: 0,
+        executeOnSimulator: async () => ({ success: true }),
+        readSimulatorElements: async () => reads++ === 0 ? [] : [{ role: 'AXButton', label: 'Next' }],
+      };
+      const opts = { sessionId: 'sim', actionJson: '{"type":"click","x":10,"y":20}' };
+      const result = await handleComputerUse(opts, deps);
+      expect(result.json).toMatchObject({ diffDetail: 'summary', diffSummary: { added: 1, omitted: 0 },
+        nextControls: ['e1 Button "Next"'] });
+      const report = JSON.parse(readFileSync(result.json.fullReport as string, 'utf8'));
+      expect(report.diff.added).toEqual(report.after);
+      const noop = await handleComputerUse({ ...opts, diff: 'full' }, deps);
+      expect(noop.exitCode).toBe(EXIT_ACTION_FAILED);
+      expect(noop.json).toMatchObject({ actionDelivered: true, verificationPassed: false, axChanged: false });
+    } finally { rmSync(refsDir, { recursive: true, force: true }); }
+  });
+
   it('rejects macOS sessions and malformed actions with EXIT_INVALID_TARGET', async () => {
     const deps = fakeDeps(new FakeBackend(), {
       mac: { type: 'macos', app: 'TextEdit', pid: 1, createdAt: 1 },
@@ -381,6 +403,35 @@ describe('handleComputerUse', () => {
     expect((await handleComputerUse({ sessionId: 'mac', actionJson: '{"type":"click","x":1,"y":1}' }, deps)).exitCode).toBe(EXIT_INVALID_TARGET);
     expect((await handleComputerUse({ sessionId: 'sim', actionJson: 'not json' }, deps)).exitCode).toBe(EXIT_INVALID_TARGET);
   });
+});
+
+it('bounds ref action output while saving complete diffs and retaining all refs', async () => {
+  for (const detail of ['summary', 'full'] as const) {
+    const backend = new FakeBackend();
+    const row = macElement({ role: 'AXRow', title: 'Plan', selected: false, selectionSettable: true, path: [0] });
+    backend.extractResult = { kind: 'macos', window: windowInfo, elements: [row] };
+    backend.performAction = async () => {
+      backend.extractResult = { kind: 'macos', window: windowInfo, elements: [{ ...row, selected: true },
+        ...Array.from({ length: 100 }, (_, i) => macElement({ role: 'AXStaticText', title: `Added content ${i}`, path: [i + 1], actions: [] })),
+      ] };
+      return { success: true, action: 'select' };
+    };
+    const dir = mkdtempSync(join(tmpdir(), 'ibr-summary-proof-'));
+    try {
+      const deps = { ...fakeDeps(backend, { s: { type: 'macos', pid: 123, createdAt: 1 } }), refsDir: dir };
+      await handleRead({ sessionId: 's', what: 'refs' }, deps);
+      const result = await handleAction({ sessionId: 's', action: 'click', ref: 'e1', diff: detail }, deps);
+      expect(result.json).toMatchObject({ ok: true, actionDelivered: true, verificationPassed: true, diffDetail: detail, postAction: { targetSelected: true }, diffSummary: { added: 100, updated: 1 } });
+      expect((result.json.diff as string[]).length).toBe(detail === 'full' ? 102 : 1);
+      expect(result.json.diffSummary).toMatchObject({ shown: detail === 'full' ? 101 : 1, omitted: detail === 'full' ? 0 : 100 });
+      const full = JSON.parse(readFileSync(result.json.fullReport as string, 'utf8'));
+      expect(full.diff.added).toHaveLength(100);
+      expect(full.afterRefs).toHaveLength(101);
+      expect(full.diffText).toContain('Added content 99');
+      const persisted = JSON.parse(readFileSync(join(dir, 's.refs.json'), 'utf8'));
+      expect(persisted.refs).toHaveLength(101);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
 });
 
 describe('record -> replay round trip and ref safety', () => {

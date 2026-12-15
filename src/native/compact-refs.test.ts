@@ -2,9 +2,51 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { assignRefs, diffRefs, formatDiff, formatRefLine, loadRefs, saveRefs } from './compact-refs.js';
+import { assignRefs, diffRefs, formatDiff, summarizeDiff, formatRefLine, loadRefs, saveRefs } from './compact-refs.js';
 
 const frame = { x: 1.4, y: 2, width: 30, height: 10 };
+
+describe('bounded diff presentation', () => {
+  it('counts all changes but shows only bounded state details, preserving the source diff', () => {
+    const before = assignRefs([{ role: 'AXRow', label: 'Plan', selected: false, frame }]);
+    const after = assignRefs([
+      { role: 'AXRow', label: 'Plan', selected: true, frame: { ...frame, x: 20, width: 40 } },
+      ...Array.from({ length: 200 }, (_, i) => ({ role: 'AXStaticText', label: `Long content ${i}` })),
+    ], before);
+    const diff = diffRefs(before, after);
+    const summary = summarizeDiff(diff, before);
+    expect(summary.summary).toMatchObject({ added: 200, updated: 1, moved: 1, resized: 1, shown: 1, omitted: 200 });
+    expect(summary.lines).toEqual(['~ e1 Row "Plan" selected=true']);
+    expect(diff.added).toHaveLength(200);
+    expect(formatDiff(diff)).toContain('Long content 199');
+  });
+
+  it('bounds both the number and size of state details without losing counts', () => {
+    const before = assignRefs(Array.from({ length: 20 }, (_, i) => ({ role: 'AXTextField', identifier: `${i}`, label: 'Field', value: '' })));
+    const after = assignRefs(before.map(e => ({ role: e.role, identifier: e.identifier, label: e.label, value: { nested: 'x'.repeat(10_000) } })), before);
+    const summary = summarizeDiff(diffRefs(before, after), before);
+    expect(summary.summary).toMatchObject({ updated: 20, shown: 3, omitted: 17 });
+    expect(summary.lines.join('\n').length).toBeLessThan(450);
+    expect(summary.lines.join('\n')).toContain('[truncated]');
+  });
+
+  it('keeps bounded new control refs for the next action without flooding static/structural nodes', () => {
+    const before = assignRefs([]);
+    const after = assignRefs([
+      ...Array.from({ length: 30 }, (_, i) => ({ role: 'AXButton', label: `Action ${i}` })),
+      { role: 'AXGroup', label: 'Layout' }, { role: 'AXStaticText', label: 'Long content' },
+    ], before);
+    const summary = summarizeDiff(diffRefs(before, after), before);
+    expect(summary.nextControls).toHaveLength(12);
+    expect(summary.nextControls[0]).toBe('e1 Button "Action 0"');
+    expect(summary.summary).toMatchObject({ added: 32, shown: 12, omitted: 20, nextControlsOmitted: 18 });
+  });
+
+  it('preserves discoverability through an identifier when an added control has an empty label', () => {
+    const after = assignRefs([{ role: 'AXButton', label: '', identifier: 'save-plan' }]);
+    expect(summarizeDiff(diffRefs([], after), []).nextControls).toEqual(['e1 Button "save-plan"']);
+  });
+});
 
 describe('compact refs', () => {
   it('assigns sequential refs and collapses identical nodes', () => {
