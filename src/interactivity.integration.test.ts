@@ -36,7 +36,7 @@ const TEST_PAGE = `<!doctype html><html><head><style>
     <!-- Genuinely inert. MUST still be reported. -->
     <div role="button" id="inert">Save</div>
   </ul>
-  <!-- A real <button> with no handler: the tagName escape hatch passes it. -->
+  <!-- A bare <button> with no handler; no longer passed by tagName (see interactivity.button-handlers.integration.test.ts). -->
   <button id="real-button">Submit</button>
   <details><summary id="disclosure">How it works</summary><p>body</p></details>
 <script>
