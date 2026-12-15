@@ -65,6 +65,20 @@ npx ibr diagnose http://localhost:3000
 
 ---
 
+## Delivery check for one HTML view
+
+```bash
+python3 scripts/view_check.py check <file.html>          # PASS or FAIL, exit 0 or 1
+python3 scripts/view_check.py check <file.html> --json
+```
+
+Runs `dashboard_lint.py`, `universal_view.py`, and `ibr scan` at desktop and
+phone width, then prints one verdict. Contrast notes above the AA floor are
+ignored unless `--floor AAA`. A check that could not run fails the verdict
+unless `--allow-skips`, because a view that was not rendered was not verified.
+
+---
+
 ## Baseline & Comparison
 
 ```bash
