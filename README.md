@@ -198,6 +198,22 @@ console.log(result.verdict, result.issues.length);
 Direct browser control is in `@tyroneross/interface-built-right/engine`. See the
 [API reference](docs/reference.md#programmatic-api).
 
+## Configuration
+
+Optional: create `.ibrrc.json` in your project root.
+
+```json
+{
+  "baseUrl": "http://localhost:3000",
+  "outputDir": "./.ibr",
+  "viewport": "desktop",
+  "threshold": 1.0,
+  "fullPage": true
+}
+```
+
+[All settings](docs/reference.md#configuration)
+
 ## When something is missing
 
 | Problem | Fix |
