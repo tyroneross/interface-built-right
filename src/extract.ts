@@ -810,10 +810,12 @@ export async function extractInteractiveElements(page: PageLike, fullText = fals
       const type = (control.type || '').toLowerCase();
       const form = control.form;
       if (form && (type === 'submit' || (tag === 'input' && type === 'image'))) {
+        // An explicit method is a deliberate native submission to the current
+        // URL, the usual shape of a server-rendered form.
         // formaction/formmethod on the control override the form's action/method (HTML spec).
         const formMethod = (control.getAttribute('formmethod') || '').toLowerCase();
         const method = (form.getAttribute('method') || '').toLowerCase();
-        if (control.getAttribute('formaction') || formMethod === 'dialog' || form.getAttribute('action') || method === 'dialog') return true;
+        if (control.getAttribute('formaction') || formMethod === 'dialog' || form.getAttribute('action') || method) return true;
       }
       if (form && type === 'reset') return true;
       // Popover API / Invoker Commands — only meaningful on button/input.

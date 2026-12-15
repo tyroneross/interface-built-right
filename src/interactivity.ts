@@ -183,7 +183,7 @@ async function enrichButtonListeners(page: Page, buttons: ButtonInfo[], buttonIn
         if (has(node, ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'])) return true;
         const path = chain(node);
         if (path.some((n) => has(n, ['click']) || (n.nodeType === 1 && reactClick(n)))) return true;
-        if (node.form && chain(node.form).some((n) => has(n, ['submit']) || (n.nodeType === 1 && typeof n.onsubmit === 'function'))) return true;
+        if (node.form && node.type === 'submit' && chain(node.form).some((n) => has(n, ['submit']) || (n.nodeType === 1 && typeof n.onsubmit === 'function'))) return true;
         return false;
       });
     })()`;
@@ -267,7 +267,7 @@ export async function testInteractivity(page: Page): Promise<InteractivityResult
       if (form && type === 'submit') {
         const formMethod = (control.getAttribute('formmethod') || '').toLowerCase();
         const method = (form.getAttribute('method') || '').toLowerCase();
-        if (control.getAttribute('formaction') || formMethod === 'dialog' || form.getAttribute('action') || method === 'dialog') return true;
+        if (control.getAttribute('formaction') || formMethod === 'dialog' || form.getAttribute('action') || method) return true;
       }
       if (form && type === 'reset') return true;
       if (el.hasAttribute('popovertarget') || el.hasAttribute('commandfor')) return true;

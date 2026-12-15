@@ -31,7 +31,10 @@ const TEST_PAGE = `<!doctype html><html><head></head><body>
   <input id="bare-input-btn" type="button" value="Bare Input">
   <form><button id="no-action-submit" type="submit">No Action Submit</button></form>
 
+  <form id="side-form"><button id="side-btn" type="button">Side Button</button></form>
+
   <!-- Native activation: must NOT be flagged. -->
+  <form method="post"><button id="post-submit" type="submit">Post Here</button></form>
   <form action="/x"><button id="form-submit-btn" type="submit">Save Form</button></form>
   <form action="/z"><input id="input-submit" type="submit" value="Send Input"></form>
   <button id="popover-btn" popovertarget="pop">Open Popover</button><div id="pop" popover>hi</div>
@@ -46,6 +49,7 @@ const TEST_PAGE = `<!doctype html><html><head></head><body>
   document.getElementById('prop-btn').onclick = function () { void 0 }
   document.getElementById('listener-btn').addEventListener('click', function () {})
   document.getElementById('delegate-root').addEventListener('click', function () {})
+  document.getElementById('side-form').addEventListener('submit', function () {})
   document.getElementById('js-form').addEventListener('submit', function (e) { e.preventDefault() })
 </script>
 </body></html>`
@@ -80,7 +84,7 @@ function handlerFor(text: string): boolean {
 }
 
 describe('interactivity button handlers: dead buttons are flagged', () => {
-  it.each(['Bare Button', 'Bare Input', 'No Action Submit'])('%s is reported as having no handler', (text) => {
+  it.each(['Bare Button', 'Bare Input', 'No Action Submit', 'Side Button'])('%s is reported as having no handler', (text) => {
     expect(handlerFor(text)).toBe(false)
     expect(noHandler).toContain(text)
   })
@@ -88,7 +92,7 @@ describe('interactivity button handlers: dead buttons are flagged', () => {
 
 describe('interactivity button handlers: working buttons are not flagged', () => {
   it.each([
-    'Save Form', 'Send Input', 'Open Popover',
+    'Save Form', 'Post Here', 'Send Input', 'Open Popover',
     'Attr Wired', 'Prop Wired', 'Listener Wired', 'Delegated', 'JS Submit',
   ])('%s is reported as handled', (text) => {
     expect(handlerFor(text)).toBe(true)
