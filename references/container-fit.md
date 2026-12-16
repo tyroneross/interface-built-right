@@ -15,6 +15,16 @@ not a string or component viewed on its own.
 - **Text behavior:** name the semantic style, allowed lines, wrapping or
   truncation rule, and which actions must remain visible or scroll into view.
 
+## Large text across apps
+
+Compare the same narrow view with default and maximum supported text or zoom.
+Check visible fill and hit bounds separately. Preserve text scaling, distinct
+platform targets, accessible names, focus order and any essential consequence.
+When controls crowd the task, shorten labels first. Remove duplicate icons or
+padding, move metadata below titles and stack actions before words break.
+Keep the primary action reachable and the last item clear of fixed controls
+and the keyboard. Repeat the same capture after the fix.
+
 ## Verify after implementation
 
 1. Open the real screen at the constrained case with representative content.
