@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     # Browser-integration tests (real Chrome via CDP) and macOS-native tests do
     # not run here: IBR_UNIT_ONLY excludes the browser files (see vitest.config.ts)
-    # and the native tests self-gate to darwin. Both run in the macos-14 job.
+    # and the native tests self-gate to darwin. Both run in the macos-26 job.
     env:
       IBR_UNIT_ONLY: "1"
     steps:
@@ -55,7 +55,7 @@ jobs:
         run: node scripts/check-dist-freshness.mjs
 
       - name: Guard — every ubuntu workflow that runs npm test must set IBR_UNIT_ONLY
-        # The browser-CDP and macOS-native tests only pass on the macos-14 job.
+        # The browser-CDP and macOS-native tests only pass on the macos-26 job.
         # A publish workflow that runs `npm test` on ubuntu WITHOUT
         # IBR_UNIT_ONLY silently duplicates that job on the wrong OS and blocks
         # the release. That is not hypothetical: it stalled npm at 1.4.0 from
@@ -104,8 +104,8 @@ jobs:
         run: npm run typecheck
 
   integration-macos:
-    name: integration + native (macos-14)
-    runs-on: macos-14
+    name: integration + native (macos-26)
+    runs-on: macos-26
     # Authoritative gate: runs the FULL vitest suite (real-Chrome CDP tests +
     # darwin-gated native tests all execute here) plus the Swift package builds.
     steps:

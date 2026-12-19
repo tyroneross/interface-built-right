@@ -39,11 +39,11 @@ tools:
         type: string
         required: true
         description: URL to capture
-    cli: "npx ibr start {url}"       # CLI command template
+    cli: "ibr start {url}"       # CLI command template
     returns:                         # Output schema
       - sessionId: string
     example: |                       # Usage example
-      npx ibr start http://localhost:3000
+      ibr start http://localhost:3000
 ```
 
 ## Generation Targets
@@ -85,7 +85,7 @@ Generated file: `.vscode/cody.json`
   "commands": {
     "ibr-start": {
       "description": "Capture baseline screenshot",
-      "prompt": "Run: npx ibr start {url}",
+      "prompt": "Run: ibr start {url}",
       "mode": "ask"
     }
   }
@@ -102,9 +102,9 @@ Generated file: `IBR-CONVENTIONS.md`
 
 When working on UI changes, use IBR to validate implementation matches intent:
 
-1. After building: `npx ibr scan <url> --json` (verify against user description)
-2. Before changes: `npx ibr start <url>` (baseline for regression)
-3. After changes: `npx ibr check` (regression verification)
+1. After building: `ibr scan <url> --json` (verify against user description)
+2. Before changes: `ibr start <url>` (baseline for regression)
+3. After changes: `ibr check` (regression verification)
 ...
 ```
 

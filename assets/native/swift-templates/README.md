@@ -18,7 +18,7 @@ Foundation / SwiftUI. Drop in, build, run.
 
 | Symptom | Reach for |
 |---------|-----------|
-| `npx ibr scan-macos` returns nothing / "no windows" — AX/AppleEvent is wedged | `LayoutProbe.swift` (runs INSIDE your process) |
+| `ibr scan:macos --app "<name>"` returns nothing / "no windows" — AX/AppleEvent is wedged | `LayoutProbe.swift` (runs INSIDE your process) |
 | Your screenshot looks fine but elements are clearly narrow/empty — you need numbers, not eyeballs | `LayoutProbe.swift` (gap report names the empty band as a %) |
 | `screencapture` returns black / TCC denied / WindowServer is wedged | `LayoutProbe.swift`'s `renderKeyWindowPNG()` (in-process cacheDisplay) |
 | You want a PNG of a hypothetical SwiftUI "fix" version next to the buggy version, without shipping anything | `RenderSwiftUI.swift` (offscreen NSHostingView raster) |

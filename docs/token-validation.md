@@ -46,7 +46,7 @@ All token categories are optional. Include only the ones you want to validate.
 
 ## Usage
 
-### Via MCP Tool
+### Via MCP Tool (only when the optional MCP server is on)
 
 ```typescript
 // Validate a web URL
@@ -65,8 +65,8 @@ await mcp.call('validate_tokens', {
 ### Via Programmatic API
 
 ```typescript
-import { loadTokenSpec, validateAgainstTokens } from 'interface-built-right/tokens';
-import { scan } from 'interface-built-right';
+import { loadTokenSpec, validateAgainstTokens } from '@tyroneross/interface-built-right';
+import { scan } from '@tyroneross/interface-built-right';
 
 // Load token spec
 const spec = loadTokenSpec('.ibr/tokens.json');
@@ -137,11 +137,8 @@ Warnings (3):
 Add token validation to your CI pipeline:
 
 ```bash
-# Run IBR scan and validate tokens
-npx ibr scan http://localhost:3000 --validate-tokens
-
-# Use custom token spec
-npx ibr scan http://localhost:3000 --validate-tokens --token-spec design-tokens.json
+# Scans check tokens when .ibr/design-system.json defines them
+ibr scan http://localhost:3000 --format compact
 ```
 
 ## Tips
@@ -155,5 +152,5 @@ npx ibr scan http://localhost:3000 --validate-tokens --token-spec design-tokens.
 ## See Also
 
 - [Example token spec](.ibr/tokens.example.json)
-- [MCP Tools Documentation](./mcp-tools.md)
-- [Programmatic API](./api.md)
+- [Optional MCP server](../optional-mcp/README.md)
+- [Programmatic API](./reference.md#programmatic-api)

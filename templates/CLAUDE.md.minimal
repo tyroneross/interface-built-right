@@ -5,10 +5,10 @@ This project uses IBR (Interface Built Right) for UI verification.
 ## Commands
 
 ```bash
-npx ibr audit <url>              # Check UI for issues
-npx ibr session:start <url>      # Start interactive session
-npx ibr session:screenshot <id>  # Capture with element audit
-npx ibr list                     # List sessions
+ibr audit <url>              # Check UI for issues
+ibr session:start <url>      # Start interactive session
+ibr session:screenshot <id>  # Capture with element audit
+ibr list                     # List sessions
 ```
 
 ## Use for

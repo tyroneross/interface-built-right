@@ -125,7 +125,7 @@ export default function WorkflowsPage() {
         <div className="rounded-xl border border-[rgba(255,255,255,0.06)] p-12 text-center">
           <p className="text-[15px] text-[#9d9db5] mb-1">No workflows yet</p>
           <p className="text-[13px] text-[var(--text-muted)]">
-            Run a scan or use <code className="text-[#818cf8]">npx ibr check</code> to start
+            Run a scan or use <code className="text-[#818cf8]">ibr check</code> to start
           </p>
         </div>
       ) : (

@@ -98,10 +98,10 @@ cat > .ibr/pre-change-state.json <<EOF
 EOF
 
 # Spawn background scans — don't block the edit
-nohup npx ibr scan "$DEV_URL" --json > .ibr/pre-change-scan.json 2>/dev/null &
+nohup ibr scan "$DEV_URL" --json > .ibr/pre-change-scan.json 2>/dev/null &
 disown 2>/dev/null || true
 
-nohup npx ibr snapshot "$DEV_URL" --name "pre-change" > /dev/null 2>&1 &
+nohup ibr snapshot "$DEV_URL" --name "pre-change" > /dev/null 2>&1 &
 disown 2>/dev/null || true
 
 exit 0

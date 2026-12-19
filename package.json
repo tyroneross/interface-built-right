@@ -34,7 +34,9 @@
     }
   },
   "files": [
+    "bin",
     "dist",
+    "THIRD-PARTY-NOTICES.md",
     "src/native/swift/ibr-ax-extract/Package.swift",
     "src/native/swift/ibr-ax-extract/Sources",
     ".claude-plugin",
@@ -45,7 +47,12 @@
     "assets",
     "commands",
     "docs/external-action-evidence.md",
+    "docs/AGENTS-QUICKSTART.md",
+    "docs/QUICK-START.md",
+    "docs/WHEN-TO-USE.md",
     "docs/design-spec.md",
+    "docs/native-session-cli-reference.md",
+    "docs/reference.md",
     "hooks",
     "mobile-ui/sim-driver/Package.swift",
     "mobile-ui/sim-driver/Sources",
@@ -59,14 +66,14 @@
     "postinstall": "node scripts/postinstall.js || true",
     "dev": "tsx watch src/index.ts",
     "build": "npm run build:ts && npm run build:sim-driver",
-    "build:ts": "tsup",
+    "build:ts": "node scripts/clean-dist.mjs && tsup && node scripts/vendor-types.mjs",
     "build:sim-driver": "node scripts/build-sim-driver.js",
     "build:cli": "tsup --config tsup.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest",
     "test:package": "node scripts/test-package-exports.mjs",
-    "validate:release": "python3 scripts/test_release_metadata.py && python3 scripts/test_playwright_tip_hook.py && python3 scripts/test_plugin_manifest.py && python3 scripts/test_mcp_registration.py && python3 scripts/test_release_automation.py && python3 scripts/test_release_staleness.py && npm run test:package",
+    "validate:release": "python3 scripts/test_release_metadata.py && python3 scripts/test_playwright_tip_hook.py && python3 scripts/test_plugin_manifest.py && python3 scripts/test_mcp_registration.py && python3 scripts/test_release_automation.py && python3 scripts/test_release_staleness.py && node scripts/check-doc-commands.mjs && npm run test:package",
     "prepublishOnly": "npm run lint && npm run build && node scripts/check-dist-freshness.mjs --build && npm test -- --run && npm run validate:release",
     "ibr": "node dist/bin/ibr.js",
     "ibr:dev": "tsx src/bin/ibr.ts",
@@ -94,14 +101,6 @@
     "visual-regression"
   ],
   "author": "Tyrone Ross, Jr",
-  "dependencies": {
-    "commander": "^15.0.0",
-    "nanoid": "^5.1.16",
-    "pixelmatch": "^7.2.0",
-    "pngjs": "^7.0.0",
-    "ws": "^8.22.0",
-    "zod": "^4.4.3"
-  },
   "overrides": {
     "esbuild": "0.28.1"
   },
@@ -111,12 +110,18 @@
     "@types/pixelmatch": "^5.2.6",
     "@types/pngjs": "^6.0.5",
     "@types/ws": "^8.18.2",
+    "commander": "^15.0.0",
     "eslint": "^9.39.4",
+    "nanoid": "^5.1.16",
+    "pixelmatch": "^7.2.0",
+    "pngjs": "^7.0.0",
     "tsup": "^8.5.1",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.62.1",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.9",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=22.0.0"

@@ -25,7 +25,7 @@
 // band and flags any ≥ 12% of the container width. Matches the algorithm in
 // IBR's TS-side analyzer (src/native/layout-fill.ts) and the Swift extractor's
 // --analyze-layout pass, so a finding from this probe is the same shape as one
-// from `npx ibr scan-macos`.
+// from `ibr scan-macos`.
 //
 // Wedge-proof PNG rendering: renderKeyWindowPNG() captures the live window via
 // AppKit cacheDisplay (in-process raster), bypassing WindowServer entirely. It

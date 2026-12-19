@@ -317,7 +317,7 @@ export async function inspectBrowserServer(outputDir: string): Promise<ServerIns
         status: 'unreachable',
         reason:
           `Chrome pid ${state.chromePid} is alive but ${probeUrl} did not answer: ${detail}. `
-          + 'Leaving it running — close it explicitly with: npx ibr session:close all',
+          + 'Leaving it running — close it explicitly with: ibr session:close all',
         state,
       };
     }
@@ -775,7 +775,7 @@ export class PersistentSession {
       throw new Error(
         'No browser server running.\n' +
         (why ? `Reason: ${why}\n` : '') +
-        'Start one with: npx ibr session:start <url>\n' +
+        'Start one with: ibr session:start <url>\n' +
         'The first session:start launches the server and keeps it alive.'
       );
     }
@@ -885,8 +885,8 @@ export class PersistentSession {
         `Session ${sessionId} exists on disk but its browser could not be attached.\n`
         + (why ? `Reason: ${why}\n` : '')
         + 'The browser server is gone or unresponsive. Close it and start again:\n'
-        + '  npx ibr session:close all\n'
-        + '  npx ibr session:start <url>',
+        + '  ibr session:close all\n'
+        + '  ibr session:start <url>',
       );
     }
 

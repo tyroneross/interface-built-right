@@ -98,7 +98,7 @@ done
 sleep 2  # HMR settle
 
 # --- Run post-change scan ---
-if ! npx ibr scan "$DEV_URL" --json > .ibr/post-change-scan.json 2>/dev/null; then
+if ! ibr scan "$DEV_URL" --json > .ibr/post-change-scan.json 2>/dev/null; then
   echo "IBR: Post-change scan failed — dev server may be down."
   rm -f .ibr/pre-change-state.json
   exit 0

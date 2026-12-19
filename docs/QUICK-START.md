@@ -6,10 +6,13 @@
 npm install -g @tyroneross/interface-built-right
 ```
 
-Or install the CLI directly with npx for supporting audits:
+Or run it without installing. Use the full package name: the npm package called
+`ibr` belongs to someone else.
 ```bash
-npx ibr scan http://localhost:3000
+npx --package @tyroneross/interface-built-right ibr scan http://localhost:3000
 ```
+
+Not sure which command to use? Run `ibr guide`.
 
 ## Setup
 
@@ -30,49 +33,49 @@ patterns during implementation, then validates and refines the rendered result.
 
 ### Scan a page
 ```bash
-npx ibr scan <url> --json
+ibr scan <url> --json
 ```
 Returns: elements, computed CSS, handlers, accessibility, page intent, console errors, AX tree coverage.
 
 ### Visual regression
 ```bash
-npx ibr start <url> --name "before-changes"   # capture baseline
+ibr start <url> --name "before-changes"   # capture baseline
 # ... make changes ...
-npx ibr check                                  # compare against baseline
+ibr check                                  # compare against baseline
 ```
 
 ### Interaction testing
 ```bash
 # Click a button, verify something appeared
-npx ibr interact <url> --action 'click:button:Submit' --expect 'visible:Success'
+ibr test-interact <url> --action 'click:button:Submit' --expect 'visible:Success'
 
 # Type in a search, verify results
-npx ibr interact <url> --action 'type:textbox:Search:debug' --expect 'count:1'
+ibr test-interact <url> --action 'type:textbox:Search:debug' --expect 'count:1'
 
 # Capture screenshot after action
-npx ibr interact <url> --action 'click:button:Show Details' --expect-screenshot modal-open
+ibr test-interact <url> --action 'click:button:Show Details' --expect-screenshot modal-open
 ```
 
 ### Test flows
 ```bash
-npx ibr test-search <url> --query "debug" --expect-count 1
-npx ibr test-form <url> --fill '{"name":"Test","email":"a@b.com"}'
-npx ibr test-login <url> --email user@test.com --password secret
+ibr test-search <url> --query "debug" --expect-count 1
+ibr test-form <url> --fill '{"name":"Test","email":"a@b.com"}'
+ibr test-login <url> --email user@test.com --password secret
 ```
 
 ### Mockup matching
 ```bash
 # Compare a design mockup PNG against the live page
-npx ibr match mockup.png <url>
+ibr match mockup.png <url>
 
 # Compare a specific section
-npx ibr match hero-mockup.png <url> --selector '.hero-section'
+ibr match hero-mockup.png <url> --selector '.hero-section'
 
 # Auto-mask dynamic content (timestamps, ads)
-npx ibr match mockup.png <url> --mask-dynamic
+ibr match mockup.png <url> --mask-dynamic
 
 # Save the diff image
-npx ibr match mockup.png <url> --save-diff diff.png
+ibr match mockup.png <url> --save-diff diff.png
 ```
 
 Scoring: >0.85 PASS, 0.70-0.85 REVIEW, <0.70 FAIL (SSIM).
@@ -80,31 +83,31 @@ Scoring: >0.85 PASS, 0.70-0.85 REVIEW, <0.70 FAIL (SSIM).
 ### Design verification
 ```bash
 # Record what you changed
-npx ibr record-change <url> \
+ibr record-change <url> \
   --element "header" \
   --description "Blue header, 48px bold" \
   --checks '[{"property":"fontSize","operator":"eq","value":"48px","confidence":1.0}]'
 
 # Verify all recorded changes
-npx ibr verify-changes <url>
+ibr verify-changes <url>
 ```
 
 ### Auto-generate tests
 ```bash
 # Generate a smoke test from page observation
-npx ibr generate-test <url>
+ibr generate-test <url>
 
 # Generate a scenario-targeted test
-npx ibr generate-test <url> --scenario "user searches for debug, sees one result"
+ibr generate-test <url> --scenario "user searches for debug, sees one result"
 
 # Run the generated tests
-npx ibr test
+ibr test
 ```
 
 ### Python test scripts
 ```bash
 # Run a Python script with sandboxed resource limits
-npx ibr run-script tests/e2e.py --url http://localhost:3000 --timeout 30000
+ibr run-script tests/e2e.py --url http://localhost:3000 --timeout 30000
 ```
 
 Scripts receive `IBR_URL` and `IBR_SESSION_DIR` as environment variables.
@@ -112,7 +115,7 @@ Scripts receive `IBR_URL` and `IBR_SESSION_DIR` as environment variables.
 ### Fix-and-iterate loop
 ```bash
 # Run one iteration, track convergence
-npx ibr iterate <url> --test .ibr-test.json --max-iterations 7
+ibr iterate <url> --test .ibr-test.json --max-iterations 7
 ```
 
 Detects: stagnation (no change), oscillation (A→B→A), regression (getting worse).
@@ -120,10 +123,10 @@ Detects: stagnation (no change), oscillation (A→B→A), regression (getting wo
 ### Cross-browser (Chrome + Safari)
 ```bash
 # Compare Chrome vs Safari rendering
-npx ibr compare-browsers <url>
+ibr compare-browsers <url>
 
 # Run any command in Safari
-npx ibr interact <url> --browser safari --action 'click:button:Submit'
+ibr --browser safari interact <url> --action click --target "Submit"
 ```
 
 **Safari setup (one-time):**
@@ -134,15 +137,14 @@ Safari runs hidden (off-screen window) — won't interfere with your browsing.
 
 ### Native (iOS/macOS)
 ```bash
-npx ibr native:devices                          # list simulators
-npx ibr native:scan "iPhone 16 Pro"              # scan simulator
-npx ibr scan:macos --app "Terminal"              # scan macOS app
-npx ibr match mockup.png --native "iPhone 16 Pro" # mockup vs simulator
+ibr native:devices                          # list simulators
+ibr native:scan "iPhone 16 Pro"              # scan simulator
+ibr scan:macos --app "Terminal"              # scan macOS app
 ```
 
 ## Action Format
 
-For `--action` flag: `action[:role]:target[:value]`
+For `ibr test-interact --action`: `action[:role]:target[:value]`
 
 | Example | Meaning |
 |---------|---------|
@@ -154,7 +156,7 @@ For `--action` flag: `action[:role]:target[:value]`
 
 ## Expect Format
 
-For `--expect` flag:
+For `ibr test-interact --expect`:
 
 | Example | Meaning |
 |---------|---------|
@@ -165,10 +167,10 @@ For `--expect` flag:
 
 ## Viewports
 
-`desktop` (1920x1080), `laptop` (1366x768), `tablet` (768x1024), `mobile` (375x667), `iphone-14`, `iphone-14-pro-max`
+`desktop` (1920x1080), `laptop` (1366x768), `tablet` (820x1180), `mobile` (390x844). Use `--device iphone-14` for a full phone profile
 
 ```bash
-npx ibr scan <url> --viewport mobile --json
+ibr scan <url> --viewport mobile --json
 ```
 
 ## Plugin (Claude Code)
@@ -203,4 +205,4 @@ Triggers a structured build flow: brainstorm options → plan implementation →
 /ibr:capture http://localhost:3000 --name "before-nav-redesign"
 ```
 
-Captures a named IBR baseline. Equivalent to `npx ibr start <url>` but integrated into the plugin workflow with session tracking.
+Captures a named IBR baseline. Equivalent to `ibr start <url>` but integrated into the plugin workflow with session tracking.

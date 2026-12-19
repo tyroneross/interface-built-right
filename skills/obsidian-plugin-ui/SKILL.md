@@ -14,7 +14,7 @@ An Obsidian plugin view is not a web page. It renders inside Obsidian's own styl
 `scan_static` is a regex parser. It resolves no `var()`, no `calc()`, no layout, no `::before`, no cascade — every question worth asking about an Obsidian view is one it structurally cannot answer.
 
 ```bash
-npx ibr scan-obsidian /path/to/plugin --view-class DailyPlannerView \
+ibr scan-obsidian /path/to/plugin --view-class DailyPlannerView \
   --viewport iphone-14 --view-state fixture.json --json
 ```
 
@@ -85,8 +85,8 @@ Each finding carries a `culprit` naming the declaration responsible. `culprit.or
 This defect class **only manifests when content wraps**, so a single-width scan proves very little. A row that fits on one line at 820px wraps at 390px, and only then does the pinned height overflow.
 
 ```bash
-npx ibr scan-obsidian ./plugin --view-class TaskView --viewport iphone-14   # 390
-npx ibr scan-obsidian ./plugin --view-class TaskView --viewport desktop     # 1440
+ibr scan-obsidian ./plugin --view-class TaskView --viewport iphone-14   # 390
+ibr scan-obsidian ./plugin --view-class TaskView --viewport desktop     # 1440
 ```
 
 Scan mobile **and** desktop, with a fixture whose text is long enough to wrap at the narrow width. `Platform.isMobile` is inferred from viewport width (≤480 → true) and forks the plugin's own code path, so pass `--mobile` / `--desktop` explicitly when you want to test one branch at a width that would infer the other.
@@ -124,5 +124,5 @@ A view that throws during mount leaves an empty page, and an empty page has no c
 ## When NOT to use
 
 - Non-Obsidian web UI — use `scan` (see `design-validation`).
-- Questions about what the *running* Obsidian renders right now, including host-cascade conflicts on an installed plugin — use `npx ibr live:measure` (or the `live_measure` MCP tool, if MCP is re-enabled — it is dormant/opt-in by default) against Obsidian's CDP port. `scan_obsidian` mounts the plugin in a synthetic page and cannot see the host workspace's own rules.
+- Questions about what the *running* Obsidian renders right now, including host-cascade conflicts on an installed plugin — use `ibr live:measure` (or the `live_measure` MCP tool, if MCP is re-enabled — it is dormant/opt-in by default) against Obsidian's CDP port. `scan_obsidian` mounts the plugin in a synthetic page and cannot see the host workspace's own rules.
 - Native macOS/iOS apps — see `native-testing`.

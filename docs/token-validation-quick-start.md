@@ -29,7 +29,7 @@ Start with just the categories you care about. All are optional.
 
 ## Step 2: Run Validation
 
-### Via MCP (in Claude Desktop)
+### Via MCP (only when the optional server is on)
 
 ```typescript
 Use the validate_tokens tool with your app URL
@@ -43,7 +43,7 @@ Claude will automatically:
 ### Via Code
 
 ```typescript
-import { scan, loadTokenSpec, validateAgainstTokens } from 'interface-built-right';
+import { scan, loadTokenSpec, validateAgainstTokens } from '@tyroneross/interface-built-right';
 
 const spec = loadTokenSpec('.ibr/tokens.json');
 const result = await scan('http://localhost:3000');

@@ -2,7 +2,7 @@
 
 ## When to Use IBR
 
-Run `npx ibr audit <url>` when:
+Run `ibr audit <url>` when:
 - Building or editing interactive components (buttons, forms, links)
 - User reports something "doesn't work" or is "broken"
 - Before marking UI work complete
@@ -12,16 +12,16 @@ Run `npx ibr audit <url>` when:
 
 ```bash
 # Audit a page for issues
-npx ibr audit http://localhost:3000
+ibr audit http://localhost:3000
 
 # Interactive session (for pages requiring user input)
-npx ibr session:start http://localhost:3000
-npx ibr session:type <id> "input" "search text"
-npx ibr session:click <id> "button[type=submit]"
-npx ibr session:screenshot <id>
+ibr session:start http://localhost:3000
+ibr session:type <id> "input" "search text"
+ibr session:click <id> "button[type=submit]"
+ibr session:screenshot <id>
 
 # Check what was captured
-npx ibr list
+ibr list
 ```
 
 ## What IBR Detects
@@ -36,7 +36,7 @@ npx ibr list
 ## Recommended Workflow
 
 1. Make UI changes
-2. Run `npx ibr audit <url>`
+2. Run `ibr audit <url>`
 3. If errors: fix and re-run
 4. If clean: proceed to completion
 

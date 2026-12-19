@@ -37,7 +37,7 @@ jobs:
       RELEASE_PR_LABEL: 'autorelease: pending'
       # The workflow whose conclusion on main gates the cut. "" disables the guard.
       # ci.yml is this repo's blocking suite: typecheck, lint, dist-freshness, the
-      # full vitest run, validate:release, and the macos-14 browser/native job.
+      # full vitest run, validate:release, and the macos-26 browser/native job.
       CI_WORKFLOW_FILE: ci.yml
     steps:
       - name: Find the open release PR

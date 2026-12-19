@@ -7,7 +7,7 @@ description: Use when validating iOS, watchOS, or macOS UI with IBR.
 
 Use the IBR CLI when the UI runs in a simulator or a macOS app instead of a browser. The MCP server is dormant/opt-in in Codex, so do not assume `native_scan`, `scan_macos`, or `native_session_*` are callable. Prefer runtime accessibility evidence over source-only assumptions.
 
-Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to the IBR plugin root, then append `dist/bin/ibr.js`. Verify it once with `node "$IBR_BIN" --version`. Do not use `npx ibr`; that unscoped package name can resolve a different npm package.
+Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to the IBR plugin root, then append `dist/bin/ibr.js`. Verify it once with `node "$IBR_BIN" --version`. Do not use `ibr`; that unscoped package name can resolve a different npm package.
 
 ## iOS And watchOS
 
@@ -65,3 +65,13 @@ once using `--delivery background` (default) or explicit `--delivery foreground`
 If the effect is unobservable or the daemon response is lost, inspect the UI
 before another action. Do not retry automatically: selection and IME changes may
 be invisible in the AX signature even when the first chord took effect.
+
+## Keep native evidence small
+
+Ref actions and `native:cu` default to bounded diff summaries. Check delivery,
+verification, `postAction`, `axChanged` and `diffSummary`; omitted details remain
+in `fullReport`. Use `--diff full` only when the complete printed diff is needed.
+For appearance, run `compare:images before.png after.png --json` on matched local
+PNGs. This uses pixels without an LLM; counts/bounds and a diff image are saved.
+It measures appearance changes, not intent or quality. OCR is a separate text
+fallback, not a color/shadow/placement validator.

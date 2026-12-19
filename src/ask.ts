@@ -360,7 +360,7 @@ export async function* askStream(
         'iOS guest accessibility tree is unreachable from the macOS host (Xcode 12+). ' +
         'Returned the screenshot as evidence — verify visually whether the answer to ' +
         `"${question}" is satisfied. ` +
-        'Path forward for deterministic rules: XCUITest bundle (NATIVE_SUPPORT_PROPOSAL.md Phase 2).',
+        'Path forward for deterministic rules: XCUITest bundle.',
       ...(nativeScreenshot ? { evidence: { screenshotPath: nativeScreenshot } } : {}),
     }
     yield { type: 'finding', ...finding }

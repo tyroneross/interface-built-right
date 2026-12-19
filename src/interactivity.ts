@@ -138,6 +138,66 @@ async function enrichFormSubmitListeners(page: Page, forms: FormInfo[]): Promise
   }
 }
 
+/**
+ * Resolves buttons the in-page check could not prove wired.
+ *
+ * A button wired with `addEventListener` sets no attribute or property, so page
+ * JS cannot see it. DevTools' getEventListeners can (same mechanism as
+ * enrichFormSubmitListeners). A click handler on an ancestor, document or window
+ * handles the button too (delegation); a React `onClick` prop counts the same.
+ * A submit button also counts when its form has a submit listener or
+ * `onsubmit`. `buttonIndexes` index `data.buttons`, which is built from the
+ * same querySelectorAll, so the index identifies the same element.
+ *
+ * Without the listener API the answer is unknowable, so those buttons keep the
+ * old assumption (handled) rather than being reported dead on no evidence.
+ */
+async function enrichButtonListeners(page: Page, buttons: ButtonInfo[], buttonIndexes: number[]): Promise<void> {
+  if (buttonIndexes.length === 0) return;
+  const evalWithApi = (page as unknown as { evaluateWithCommandLineAPI?: (e: string) => Promise<unknown> })
+    .evaluateWithCommandLineAPI;
+  const assumeHandled = () => { for (const i of buttonIndexes) buttons[i].hasHandler = true; };
+  if (typeof evalWithApi !== 'function') return assumeHandled();
+  const expression = `
+    (function () {
+      const nodes = Array.from(document.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"]'));
+      const has = (node, types) => {
+        try {
+          const l = getEventListeners(node);
+          return !!l && types.some((t) => Array.isArray(l[t]) && l[t].length > 0);
+        } catch (e) { return false; }
+      };
+      const reactClick = (node) => {
+        const key = Object.keys(node).find((k) => k.startsWith('__reactProps$'));
+        return !!key && typeof node[key].onClick === 'function';
+      };
+      const chain = (node) => {
+        const out = [];
+        for (let n = node; n; n = n.parentNode) out.push(n);
+        out.push(window);
+        return out;
+      };
+      return ${JSON.stringify(buttonIndexes)}.map((i) => {
+        const node = nodes[i];
+        if (!node) return null;
+        if (has(node, ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'])) return true;
+        const path = chain(node);
+        if (path.some((n) => has(n, ['click']) || (n.nodeType === 1 && reactClick(n)))) return true;
+        if (node.form && node.type === 'submit' && chain(node.form).some((n) => has(n, ['submit']) || (n.nodeType === 1 && typeof n.onsubmit === 'function'))) return true;
+        return false;
+      });
+    })()`;
+  try {
+    const found = await evalWithApi.call(page, expression);
+    if (!Array.isArray(found)) return assumeHandled();
+    buttonIndexes.forEach((bi, k) => {
+      if (found[k] === true || found[k] === null) buttons[bi].hasHandler = true;
+    });
+  } catch {
+    assumeHandled();
+  }
+}
+
 export async function testInteractivity(page: Page): Promise<InteractivityResult> {
   const data = await page.evaluate(() => {
     const results: {
@@ -182,11 +242,35 @@ export async function testInteractivity(page: Page): Promise<InteractivityResult
       // Can't detect addEventListener from DOM, assume true for semantic elements
       const tagName = el.tagName.toLowerCase();
       if (tagName === 'a' && (el as HTMLAnchorElement).href) return true;
-      if (tagName === 'button') return true;
       // A <summary> toggles its <details> with no author handler at all.
       if (tagName === 'summary') return true;
-      if (tagName === 'input' && ['submit', 'button'].includes((el as HTMLInputElement).type)) return true;
+      // <button> / <input type=submit|button> are NOT assumed wired: they count
+      // only with a native activation. addEventListener handlers are invisible
+      // here and are resolved afterwards by enrichButtonListeners.
+      if (isButtonControl(el)) return hasNativeActivation(el);
 
+      return false;
+    }
+
+    function isButtonControl(el: Element): boolean {
+      const tagName = el.tagName.toLowerCase();
+      if (tagName === 'button') return true;
+      return tagName === 'input' && ['submit', 'button'].includes((el as HTMLInputElement).type);
+    }
+
+    // Mirrors hasNativeActivation in src/extract.ts: activation the browser
+    // performs with no author JS.
+    function hasNativeActivation(el: Element): boolean {
+      const control = el as HTMLButtonElement | HTMLInputElement;
+      const type = (control.type || '').toLowerCase();
+      const form = control.form;
+      if (form && type === 'submit') {
+        const formMethod = (control.getAttribute('formmethod') || '').toLowerCase();
+        const method = (form.getAttribute('method') || '').toLowerCase();
+        if (control.getAttribute('formaction') || formMethod === 'dialog' || form.getAttribute('action') || method) return true;
+      }
+      if (form && type === 'reset') return true;
+      if (el.hasAttribute('popovertarget') || el.hasAttribute('commandfor')) return true;
       return false;
     }
 
@@ -341,8 +425,16 @@ export async function testInteractivity(page: Page): Promise<InteractivityResult
       });
     }
 
-    return results;
+    // Buttons with no static proof of a handler; resolved by enrichButtonListeners.
+    const unprovenButtons: number[] = [];
+    buttons.forEach((b, i) => {
+      if (isButtonControl(b) && !results.buttons[i].hasHandler) unprovenButtons.push(i);
+    });
+
+    return { ...results, unprovenButtons };
   });
+
+  await enrichButtonListeners(page, data.buttons, data.unprovenButtons);
 
   await enrichFormSubmitListeners(page, data.forms);
 

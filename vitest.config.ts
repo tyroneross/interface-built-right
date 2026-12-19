@@ -3,7 +3,7 @@ import { defineConfig, configDefaults } from 'vitest/config';
 // Browser-integration tests launch a real Chrome via the CDP engine. Chrome is
 // unreliable on the bare ubuntu runner (it passes intermittently, then fails
 // with "debugger did not respond within 5s"), so the unit job sets
-// IBR_UNIT_ONLY=1 to exclude them. The macos-14 integration job runs the full
+// IBR_UNIT_ONLY=1 to exclude them. The macos-26 integration job runs the full
 // suite, where Chrome launches reliably. macOS-native tests self-gate with
 // `it.runIf(process.platform === 'darwin')` and need no exclude here.
 const BROWSER_INTEGRATION = [
@@ -20,6 +20,7 @@ const BROWSER_INTEGRATION = [
   'src/design-system/principles/calm-precision.integration.test.ts',
   'src/bin/exit-codes.integration.test.ts',
   'src/flows/steering.test.ts',
+  'src/bin/screenshot-cli.integration.test.ts',
 ];
 
 export default defineConfig({
@@ -30,5 +31,9 @@ export default defineConfig({
       ...(process.env.IBR_UNIT_ONLY ? BROWSER_INTEGRATION : []),
     ],
     fileParallelism: false,
+    // Many files drive a real Chrome, which is slow to start and stop on a CI
+    // machine. These are limits on a hang; tests that promise a speed measure it.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });

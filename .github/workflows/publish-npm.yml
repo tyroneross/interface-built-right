@@ -98,7 +98,7 @@ jobs:
       - name: Run test suite
         # UNIT-ONLY, matching ci.yml's ubuntu job. The browser-integration and
         # macOS-native tests are gated by ci.yml's `integration + native
-        # (macos-14)` job — they cannot pass here, because this runner is
+        # (macos-26)` job — they cannot pass here, because this runner is
         # ubuntu and `scanObsidian — live Chrome` needs a real Obsidian install.
         #
         # This is not a weakened gate: without IBR_UNIT_ONLY this step silently

@@ -18,7 +18,7 @@ IBR scans native Apple UI via the accessibility tree — iOS/watchOS through sim
 
 ## Invocation
 
-Use the CLI (`npx ibr native:*`, below) or Bash. IBR's MCP server is
+Use the CLI (`ibr native:*`, below) or Bash. IBR's MCP server is
 dormant/opt-in by default — do not assume `native_*` MCP tools are connected,
 and never substitute a different automation tool if they aren't; every MCP
 tool below has full CLI parity.
@@ -27,36 +27,36 @@ tool below has full CLI parity.
 
 | Tool | Purpose | CLI equivalent |
 |------|---------|-----------------|
-| `native_scan` | Extract a11y elements, check touch targets (44pt), watchOS constraints | `npx ibr native:scan [device]` |
-| `native_snapshot` | Capture reference point from running simulator | `npx ibr native:start [device]` |
-| `native_compare` | Compare simulator state against reference point | `npx ibr native:check [sessionId]` |
-| `native_devices` | List available simulators with boot status | `npx ibr native:devices` |
-| `scan_macos` | Scan a running macOS app via accessibility tree | `npx ibr scan:macos --app "<name>"` |
-| `native_session_start` | Start a cursor-free native session for a macOS app or simulator | `npx ibr native:session:start ...` |
-| `native_session_read` | Observe/extract native AX elements from an active native session | `npx ibr native:session:read <sessionId> ...` |
-| `native_session_action` | Press, fill, focus, show menus, and scroll via AX without moving the user's cursor; also `keystroke`, `app`, `menuPath` — all live (see below) | `npx ibr native:session:action <sessionId> ...` |
-| `native_session_close` | Close the native session record without quitting the app | `npx ibr native:session:close <sessionId>` |
+| `native_scan` | Extract a11y elements, check touch targets (44pt), watchOS constraints | `ibr native:scan [device]` |
+| `native_snapshot` | Capture reference point from running simulator | `ibr native:start [device]` |
+| `native_compare` | Compare simulator state against reference point | `ibr native:check [sessionId]` |
+| `native_devices` | List available simulators with boot status | `ibr native:devices` |
+| `scan_macos` | Scan a running macOS app via accessibility tree | `ibr scan:macos --app "<name>"` |
+| `native_session_start` | Start a cursor-free native session for a macOS app or simulator | `ibr native:session:start ...` |
+| `native_session_read` | Observe/extract native AX elements from an active native session | `ibr native:session:read <sessionId> ...` |
+| `native_session_action` | Press, fill, focus, show menus, and scroll via AX without moving the user's cursor; also `keystroke`, `app`, `menuPath` — all live (see below) | `ibr native:session:action <sessionId> ...` |
+| `native_session_close` | Close the native session record without quitting the app | `ibr native:session:close <sessionId>` |
 
 ## CLI Reference
 
 ```bash
 # Simulator discovery
-npx ibr native:devices                            # list all simulators
-npx ibr native:devices --platform ios             # iOS only
-npx ibr native:devices --platform watchos         # watchOS only
+ibr native:devices                            # list all simulators
+ibr native:devices --platform ios             # iOS only
+ibr native:devices --platform watchos         # watchOS only
 
 # Scan running simulator
-npx ibr native:scan                               # auto-detect booted device
-npx ibr native:scan "iPhone 16 Pro"               # specific device by name
-npx ibr native:scan "Apple Watch"                 # watchOS device
+ibr native:scan                               # auto-detect booted device
+ibr native:scan "iPhone 16 Pro"               # specific device by name
+ibr native:scan "Apple Watch"                 # watchOS device
 
 # Baseline + compare
-npx ibr native:start --name "home-screen"         # capture reference point
-npx ibr native:check                              # compare current vs reference
+ibr native:start --name "home-screen"         # capture reference point
+ibr native:check                              # compare current vs reference
 
 # macOS apps (no simulator needed)
-npx ibr scan:macos --app "Terminal"               # scan by app name
-npx ibr scan:macos --app "MyApp"                  # scan your own app
+ibr scan:macos --app "Terminal"               # scan by app name
+ibr scan:macos --app "MyApp"                  # scan your own app
 ```
 
 ## Cursor-Free Native Sessions
@@ -94,10 +94,10 @@ keep their existing shape (`success`, `resolved`, `confidence`, `tier`,
 ### CLI parity
 
 ```bash
-npx ibr native:session:start --app "TextEdit" --json
-npx ibr native:session:action <sessionId> --action keystroke --chord "Meta+n" --json
-npx ibr native:session:read <sessionId> --what observe --json
-npx ibr native:session:close <sessionId> --json
+ibr native:session:start --app "TextEdit" --json
+ibr native:session:action <sessionId> --action keystroke --chord "Meta+n" --json
+ibr native:session:read <sessionId> --what observe --json
+ibr native:session:close <sessionId> --json
 ```
 
 Exit codes: `0` ok, `1` action failed, `2` session not found, `3` `--wait-for` timed out, `4` invalid target. Session state persists to `.ibr/native-sessions/<sessionId>.json` between commands (each invocation is a separate process). Full reference: `docs/native-session-cli-reference.md`.
@@ -150,11 +150,11 @@ ibr native:scan --fix-guide --json       # structured JSON for programmatic use
 ## Workflow
 
 1. **Boot the simulator** — `xcrun simctl list | grep Booted` to verify, or boot via Xcode
-2. **Scan** — `npx ibr native:scan` to see current state and any violations
-3. **Capture baseline** — `npx ibr native:start --name "feature-x"` before making changes
+2. **Scan** — `ibr native:scan` to see current state and any violations
+3. **Capture baseline** — `ibr native:start --name "feature-x"` before making changes
 4. **Make changes** — edit `.swift` files, rebuild, reload simulator
-5. **Check** — `npx ibr native:check` to compare and see what moved or regressed
-6. **Fix guide** — if issues found, `npx ibr native:scan --fix-guide` to get actionable instructions with source mapping
+5. **Check** — `ibr native:check` to compare and see what moved or regressed
+6. **Fix guide** — if issues found, `ibr native:scan --fix-guide` to get actionable instructions with source mapping
 
 ## When NOT to Use
 
