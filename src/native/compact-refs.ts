@@ -135,6 +135,60 @@ export function formatDiff(d: RefDiff): string {
   ].join('\n');
 }
 
+/** Bounded presentation only: reconciliation and full evidence always use every node. */
+export function summarizeDiff(d: RefDiff, before: RefEntry[], limit = 3) {
+  const boundedValue = (value: unknown) => {
+    const encoded = JSON.stringify(value) ?? 'unset';
+    return encoded.length > 80 ? `${encoded.slice(0, 65)}...[truncated]` : encoded;
+  };
+  const prior = new Map(before.map(e => [e.ref, e]));
+  let moved = 0, resized = 0;
+  const details: string[] = [];
+  for (const entry of d.updated) {
+    const old = prior.get(entry.ref);
+    if (!old) continue;
+    if (old.frame && entry.frame) {
+      if (old.frame[0] !== entry.frame[0] || old.frame[1] !== entry.frame[1]) moved++;
+      if (old.frame[2] !== entry.frame[2] || old.frame[3] !== entry.frame[3]) resized++;
+    }
+    const changes: string[] = [];
+    for (const key of ['selected', 'enabled', 'selectionSettable', 'value'] as const) {
+      if (JSON.stringify(old[key]) === JSON.stringify(entry[key])) continue;
+      changes.push(`${key}=${boundedValue(entry[key])}`);
+    }
+    if (changes.length && details.length < limit) {
+      const name = entry.label || entry.identifier;
+      details.push(`~ ${entry.ref} ${entry.role.replace(/^AX/, '').slice(0, 40)}${name ? ` ${JSON.stringify(name.slice(0, 40))}` : ''} ${changes.join(' ')}`);
+    }
+  }
+  // Keep the next screen usable without another model-level read. Structural
+  // nodes and duplicate static labels are not actionable references.
+  const controlRoles = new Set(['Button', 'Link', 'Row', 'OutlineRow', 'TextField', 'TextArea', 'SecureTextField',
+    'CheckBox', 'RadioButton', 'Switch', 'Slider', 'PopUpButton', 'ComboBox', 'Tab', 'MenuItem', 'DisclosureTriangle']);
+  const controls = d.added.filter(e => (e.label || e.identifier) && controlRoles.has(e.role.replace(/^AX/, '')));
+  const nextControls = controls.slice(0, 12).map(e => {
+    const name = e.label || e.identifier!;
+    return `${e.ref} ${e.role.replace(/^AX/, '')} ${JSON.stringify(name.slice(0, 60))}${e.selected != null ? ` selected=${e.selected}` : ''}${e.value != null && e.value !== e.label ? ` value=${boundedValue(e.value)}` : ''}${e.selectionSettable === true ? ' selectable' : e.enabled === false ? ' disabled' : ''}`;
+  });
+  const changed = d.added.length + d.removed.length + d.updated.length;
+  // Preserve short confirmations like '+ e2 StaticText "Saved"' in small diffs.
+  if (changed <= limit) {
+    for (const entry of d.added) {
+      if (controls.includes(entry)) continue;
+      const line = formatRefLine(entry);
+      if (line.length <= 160) details.push(`+ ${line}`);
+    }
+  }
+  const summary = {
+    added: d.added.length, removed: d.removed.length, updated: d.updated.length, unchanged: d.unchanged,
+    moved, resized, shown: details.length + nextControls.length, omitted: changed - details.length - nextControls.length,
+    nextControlsOmitted: controls.length - nextControls.length,
+  };
+  const lines = changed ? details : [`no AX change (${d.unchanged} unchanged)`];
+  const text = changed ? `AX changes: +${summary.added} -${summary.removed} ~${summary.updated}; ${summary.omitted} details saved` : lines[0];
+  return { summary, lines, nextControls, text };
+}
+
 export function refsPath(dir: string, sessionId: string): string {
   return join(dir, `${sessionId}.refs.json`);
 }

@@ -202,7 +202,7 @@ export async function scanNative(options: NativeScanOptions = {}): Promise<Nativ
         `${device.platform} guest accessibility tree is unreachable from this process. ` +
         'native:scan can only see Simulator.app chrome on Xcode 12+. ' +
         'Use a screenshot-driven workflow, or install IDB and route through ' +
-        '`idb accessibility info` (planned: XCUITest bundle, see NATIVE_SUPPORT_PROPOSAL.md Phase 2).',
+        '`idb accessibility info` (planned: XCUITest bundle).',
     });
   }
 

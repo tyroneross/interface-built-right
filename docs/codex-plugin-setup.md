@@ -52,7 +52,7 @@ IBR_BIN="$HOME/plugins/ibr/dist/bin/ibr.js"
 node "$IBR_BIN" --version
 ```
 
-Codex skills resolve the equivalent path from their installed `SKILL.md` location. Do not use `npx ibr`: `ibr` is an unrelated unscoped npm package.
+Codex skills resolve the equivalent path from their installed `SKILL.md` location. Do not use `ibr`: `ibr` is an unrelated unscoped npm package.
 
 If `~/plugins/ibr` or the marketplace entry already points somewhere else, re-run intentionally with:
 

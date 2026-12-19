@@ -9,6 +9,8 @@ user-invocable: false
 
 Run structured post-build audits against live pages and native simulators. Validation is distinct from implementation — it is a deliberate verification pass after work is complete, not an inline check during building. The goal is to surface issues that implementation scanning may have missed and confirm the build matches spec.
 
+For web preferences involving action alignment, supporting text, score or label proximity, or relative heading sizes, use the [layout check](../../references/layout-check.md) with `scripts/layout-check.mjs` in a live IBR session. Choose the component and applicable relationship first. Report measured matches, concerns and missing evidence separately from accessibility. Confirm emphasis, content usefulness and gradient distraction in the actual pixels.
+
 ## Scope of Validation
 
 A full validation pass covers:
@@ -96,11 +98,11 @@ Report each accessibility failure with its selector, the missing attribute, and 
 
 ## Regression Checking
 
-Use `ibr compare` to verify that changes did not introduce unintended side effects.
+Use `ibr check` to verify that changes did not introduce unintended side effects.
 
 ### Setup: Capture a baseline
 
-Before any change that may affect layout or visual state, call `ibr snapshot`.
+Before any change that may affect layout or visual state, call `ibr start`.
 
 **Input:** `url` (required), `name` (required — use a descriptive label like "pre-nav-refactor")
 
@@ -108,7 +110,7 @@ The snapshot records computed element state at that point in time.
 
 ### After changes: Run comparison
 
-Call `ibr compare` to diff the current page against the baseline.
+Call `ibr check` to diff the current page against the baseline.
 
 **Returns verdicts:**
 
@@ -123,7 +125,7 @@ Report the diff regions for any non-MATCH verdict. For `UNEXPECTED_CHANGE`, iden
 
 ### Managing sessions
 
-Call `ibr list_sessions` to see all active baseline sessions. Use when auditing across multiple features or returning to work after a pause.
+Call `ibr list` to see all active baseline sessions. Use when auditing across multiple features or returning to work after a pause.
 
 ## Native iOS/watchOS/macOS Validation
 
@@ -131,7 +133,7 @@ For Swift/SwiftUI projects, validate against the running simulator rather than t
 
 ### Scan the simulator
 
-Call `ibr native_scan` to extract the accessibility element tree and validate layout constraints.
+Call `ibr native:scan` to extract the accessibility element tree and validate layout constraints.
 
 **Input:** `device` (optional — simulator name like "Apple Watch Series 9" or "iPhone 16 Pro")
 
@@ -145,15 +147,15 @@ Report each violation with the element identifier and the measured vs expected v
 
 ### Native regression
 
-Call `ibr native_snapshot` before simulator changes, then `ibr native_compare` after. The same verdict table applies as web comparison.
+Call `ibr native:start` before simulator changes, then `ibr native:check` after. The same verdict table applies as web comparison.
 
 ### List simulators
 
-Call `ibr native_devices` to see all simulators and their boot status. Confirm the target device is booted before scanning. A scan against an unbooted device will return no elements.
+Call `ibr native:devices` to see all simulators and their boot status. Confirm the target device is booted before scanning. A scan against an unbooted device will return no elements.
 
 ### macOS apps
 
-Call `ibr scan_macos` to audit a running macOS application via its accessibility tree. Pass the app name as the target identifier.
+Call `ibr scan:macos --app "<name>"` to audit a running macOS application via its accessibility tree. Pass the app name as the target identifier.
 
 ## Audit Workflow
 
@@ -167,7 +169,7 @@ A complete post-build validation pass:
 6. **Interactivity pass** — confirm every affected button, link, and form has a working handler and real target
 7. **Console pass** — confirm zero JavaScript errors on each selected route
 8. **Reference pass** — validate `wireframe-target` semantically and `visual-target` visually when target roles exist
-9. **Regression check** — call `ibr compare` if baselines exist; verify no unexpected changes in the affected region or its dependents
+9. **Regression check** — call `ibr check` if baselines exist; verify no unexpected changes in the affected region or its dependents
 
 Do not close the audit until all high-severity issues are resolved or explicitly accepted with documented rationale.
 
@@ -211,8 +213,8 @@ The `designSystem.complianceScore` (0-100) reflects the percentage of checked pr
 
 When auditing after a PR or deployment:
 
-1. Ensure a pre-change baseline exists (`ibr list_sessions` to confirm)
-2. Run `ibr compare` to surface any layout regressions
+1. Ensure a pre-change baseline exists (`ibr list` to confirm)
+2. Run `ibr check` to surface any layout regressions
 3. Run `ibr scan` on the selected affected routes and states
 4. Report: verdict per route, issue count by severity, regression status (MATCH/UNEXPECTED_CHANGE)
 
@@ -246,8 +248,8 @@ baselines or device proof as limitations rather than inferred passes.
 |------|------|
 | Full accessibility and handler audit | `ibr scan` |
 | Visual regression and rendering defects | Screenshot |
-| Multi-step flow validation (login, checkout) | `ibr session` (interactive-testing skill) |
-| Layout change tracking | `ibr snapshot` + `ibr compare` |
-| Native touch target and a11y audit | `ibr native_scan` |
+| Multi-step flow validation (login, checkout) | `ibr session:start --detach` (interactive-testing skill) |
+| Layout change tracking | `ibr start` + `ibr check` |
+| Native touch target and a11y audit | `ibr native:scan` |
 
 *ibr — design validation*

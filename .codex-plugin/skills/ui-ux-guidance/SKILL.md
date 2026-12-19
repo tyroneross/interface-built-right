@@ -139,7 +139,7 @@ with realistic long content, inspect its pixels and bounds, and name the
 measured size, evidence path, and any device-verification gap. A desktop scan
 does not establish mobile fit or physical-device behavior.
 
-Before calling UI work done, choose the narrowest proof. CLI commands are the default in Codex because IBR's MCP server is dormant/opt-in. Resolve `IBR_BIN` from this installed `SKILL.md` by moving up three directories to the plugin root and appending `dist/bin/ibr.js`; verify it with `node "$IBR_BIN" --version`. Do not use the unrelated unscoped `npx ibr` package.
+Before calling UI work done, choose the narrowest proof. CLI commands are the default in Codex because IBR's MCP server is dormant/opt-in. Resolve `IBR_BIN` from this installed `SKILL.md` by moving up three directories to the plugin root and appending `dist/bin/ibr.js`; verify it with `node "$IBR_BIN" --version`. Do not use the unrelated unscoped `ibr` package.
 
 - `node "$IBR_BIN" scan <url> --json` for layout, styles, semantic state, a11y, handlers, and console issues
 - `node "$IBR_BIN" observe <url>` for actionable controls

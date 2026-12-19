@@ -17,15 +17,15 @@
 Before marking ANY UI work complete, run:
 
 ```bash
-npx ibr audit <url>
+ibr audit <url>
 ```
 
 Or for interactive pages requiring input:
 
 ```bash
-npx ibr session:start <url>
-npx ibr session:type <id> "<selector>" "<text>"
-npx ibr session:screenshot <id>
+ibr session:start <url>
+ibr session:type <id> "<selector>" "<text>"
+ibr session:screenshot <id>
 ```
 
 ---
@@ -46,12 +46,12 @@ npx ibr session:screenshot <id>
 
 ### Before UI Changes
 ```bash
-npx ibr start <url> --name "baseline"
+ibr start <url> --name "baseline"
 ```
 
 ### After UI Changes
 ```bash
-npx ibr audit <url>
+ibr audit <url>
 ```
 
 ### Interpret Results
@@ -63,7 +63,7 @@ npx ibr audit <url>
 
 ## DO NOT MARK COMPLETE UNTIL:
 
-1. `npx ibr audit` shows **0 errors**
+1. `ibr audit` shows **0 errors**
 2. All buttons have working handlers
 3. All links have valid destinations
 4. Touch targets meet minimum size (44px mobile, 24px desktop)
@@ -83,12 +83,12 @@ npx ibr audit <url>
 
 ```bash
 # Full audit
-npx ibr audit http://localhost:3000
+ibr audit http://localhost:3000
 
 # Interactive session
-npx ibr session:start http://localhost:3000
-npx ibr session:screenshot <id>
+ibr session:start http://localhost:3000
+ibr session:screenshot <id>
 
 # Check existing sessions
-npx ibr list
+ibr list
 ```

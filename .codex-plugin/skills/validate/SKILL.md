@@ -7,7 +7,7 @@ description: Use when scanning, auditing, comparing, or testing UI with IBR.
 
 Use IBR's bundle-local CLI as the default evidence surface. The MCP server is dormant/opt-in in Codex, so never assume `scan`, `compare`, or the other MCP tools are callable. If MCP tools are visibly available, they may replace the equivalent CLI command; otherwise run the CLI directly. Validate the rendered interface against user intent, design intent, accessibility, interaction behavior, and console health.
 
-Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to the IBR plugin root, then append `dist/bin/ibr.js`. Verify it once with `node "$IBR_BIN" --version`. Do not use `npx ibr`; that unscoped package name can resolve a different npm package.
+Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to the IBR plugin root, then append `dist/bin/ibr.js`. Verify it once with `node "$IBR_BIN" --version`. Do not use `ibr`; that unscoped package name can resolve a different npm package.
 
 ## Tool Choice
 
@@ -20,9 +20,11 @@ Resolve `IBR_BIN` from this installed `SKILL.md`: move up three directories to t
 - `node "$IBR_BIN" flow search <url>`, `flow form <url>`, or `flow login <url>`: validate common task flows.
 - `node "$IBR_BIN" steer <url> --script <file> --json`: replay anchor-relative pointer steps in fresh Chrome with a required UI response for each click or text insertion. Use the [steering script example](../../../docs/AGENTS-QUICKSTART.md#replay-pointer-steering-in-chrome).
 - `node "$IBR_BIN" match <mockup.png> <url>`: compare an approved visual target against a live page.
-- Pixel evidence: `node "$IBR_BIN" start <url>` writes a baseline screenshot. The ad-hoc `screenshot` tool remains MCP-only; use it only when MCP is explicitly enabled.
+- Pixel evidence: `node "$IBR_BIN" screenshot <url> page.png` saves an image of a page, or of one element with `--selector`. `node "$IBR_BIN" guide` lists the command for every other job.
 
 Prefer one read-only scan for initial validation; inspect its saved evidence before scanning again. Use semantic observe/extract for targeted questions. Use computer interaction only when the requested behavior requires it, and never choose or submit a person's live Groundwork decisions to test the interface. Test writes in isolated fixtures.
+
+For web preferences involving action alignment, supporting text, score or label proximity, or relative heading sizes, use the [layout check](../../../references/layout-check.md) with `scripts/layout-check.mjs` in a live IBR session. Choose the component and applicable relationship first. Report measured matches, concerns and missing evidence separately from accessibility. Confirm emphasis, content usefulness and gradient distraction in the actual pixels.
 
 ## Audit Order
 

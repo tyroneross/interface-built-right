@@ -47,6 +47,9 @@ import { mergeCliConfig, normalizeFileConfig } from './cli-config.js';
 import { formatUserActionRequired } from '../session-hard-wall.js';
 import { configuredSessionIdleMs, OWNER_CHECK_MS } from '../session-idle.js';
 import { registerExternalActionEvidenceCommand } from './external-action-evidence-cli.js';
+import { registerGuideCommand } from './guide-cli.js';
+import { registerScreenshotCommand } from './screenshot-cli.js';
+import { registerImageCompareCommands } from './image-compare-cli.js';
 import { registerDesignSpecCommands } from './design-spec-cli.js';
 
 // Top-level safety net: an exception or rejection that escapes every
@@ -94,7 +97,7 @@ function readPackageVersion(): string {
  * option was declared first), while `--viewport` passed BEFORE the
  * subcommand lives on the subcommand's options. We accept both inputs and
  * prefer the non-default value. Pre-1.1.0 the scan command only read
- * `options.viewport`, so `npx ibr scan url --viewport mobile` silently
+ * `options.viewport`, so `ibr scan url --viewport mobile` silently
  * stayed at desktop — that was the second layer of the silent-failure bug.
  *
  * Throws when --device names an unknown profile so the user sees a clear
@@ -379,6 +382,7 @@ program
 // Copy-paste recipes on `ibr --help`. Every command below was run against a
 // real page (https://example.com) from source before being written here —
 // see the T-01 return report for what was exercised.
+program.addHelpText('before', 'Not sure which command to use? Run: ibr guide\n');
 program.addHelpText('after', `
 Recipes:
   Scan at two viewports:
@@ -422,6 +426,7 @@ interact's -t/--target). Use long forms (--target, --value) with interact.
 // Start command
 program
   .command('start [url]')
+  .alias('snapshot')
   .description('Capture a baseline screenshot (auto-detects dev server if no URL)')
   .option('-n, --name <name>', 'Session name')
   .option('-s, --selector <css>', 'CSS selector to capture specific element')
@@ -456,7 +461,7 @@ program
       console.log(`URL: ${result.session.url}`);
       console.log('');
       console.log('Next: Make your changes, then run:');
-      console.log(`  npx ibr check ${result.sessionId}`);
+      console.log(`  ibr check ${result.sessionId}`);
 
       await ibr.close();
     } catch (error) {
@@ -480,10 +485,10 @@ program
         console.log('No dev server detected.');
         console.log('');
         console.log('Start your dev server, then run:');
-        console.log('  npx ibr auto');
+        console.log('  ibr auto');
         console.log('');
         console.log('Or specify a URL:');
-        console.log('  npx ibr scan-start http://localhost:3000');
+        console.log('  ibr scan-start http://localhost:3000');
         return;
       }
 
@@ -536,8 +541,8 @@ program
       console.log('');
       console.log('Next steps:');
       console.log('  1. Make your UI changes');
-      console.log('  2. Run: npx ibr scan-check');
-      console.log('  3. View: npx ibr serve');
+      console.log('  2. Run: ibr scan-check');
+      console.log('  3. View: ibr serve');
 
       // 3. Optionally open viewer
       if (options.open !== false && captured > 0) {
@@ -559,6 +564,7 @@ program
 // Check command
 program
   .command('check [sessionId]')
+  .alias('compare')
   .description('Compare current state against baseline')
   .option('-f, --format <format>', 'Output format: json, text, minimal', 'text')
   .action(async (sessionId: string | undefined, options: { format: string }) => {
@@ -581,11 +587,11 @@ program
       if (options.format === 'text') {
         console.log('');
         if (report.analysis.verdict === 'MATCH') {
-          console.log('All good! To capture more pages: npx ibr scan');
+          console.log('All good! To capture more pages: ibr scan');
         } else if (report.analysis.verdict === 'EXPECTED_CHANGE') {
-          console.log('To accept as new baseline: npx ibr update');
+          console.log('To accept as new baseline: ibr update');
         } else if (report.analysis.verdict === 'UNEXPECTED_CHANGE' || report.analysis.verdict === 'LAYOUT_BROKEN') {
-          console.log('View diff in browser: npx ibr serve');
+          console.log('View diff in browser: ibr serve');
         }
       }
 
@@ -985,7 +991,7 @@ program
             }
           } else {
             console.log('  No baseline found for this URL.');
-            console.log('  Run: npx ibr start <url> --name "feature" to capture baseline first.');
+            console.log('  Run: ibr start <url> --name "feature" to capture baseline first.');
           }
         }
 
@@ -1381,7 +1387,7 @@ program
         console.log('No pending visual checks.');
         console.log('');
         console.log('To capture a baseline:');
-        console.log('  npx ibr start <url> --name "feature-name"');
+        console.log('  ibr start <url> --name "feature-name"');
         return;
       }
 
@@ -1401,8 +1407,8 @@ program
 
       console.log('');
       console.log('Run comparison:');
-      console.log('  npx ibr check              # checks most recent');
-      console.log('  npx ibr check <session-id> # checks specific session');
+      console.log('  ibr check              # checks most recent');
+      console.log('  ibr check <session-id> # checks specific session');
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
       process.exit(EXIT_TOOL_ERROR);
@@ -1604,7 +1610,7 @@ program
       console.log('');
       console.log('Alternatives:');
       console.log('  - Clone the IBR repo and run `npm run ui`.');
-      console.log('  - Use `mcp__plugin_ibr_ibr__screenshot` for visual checks.');
+      console.log('  - Run `ibr check --format json` to read the comparison here.');
       console.log('  - Open the comparison artifacts directly:');
 
       try {
@@ -1899,8 +1905,8 @@ async function startDetachedServer(
         console.log('');
         console.log('Browser server running in the background.');
         for (const id of fresh) console.log(`Session started: ${id}`);
-        console.log('List sessions with: npx ibr session:list');
-        console.log('Stop it with:       npx ibr session:close all');
+        console.log('List sessions with: ibr session:list');
+        console.log('Stop it with:       ibr session:close all');
         return;
       }
     }
@@ -2037,18 +2043,18 @@ program
           console.log('');
         }
         console.log('Available commands (run in another terminal):');
-        console.log(`  npx ibr session:click ${session.id} "<selector>"`);
-        console.log(`  npx ibr session:type ${session.id} "<selector>" "<text>"`);
-        console.log(`  npx ibr session:screenshot ${session.id}`);
-        console.log(`  npx ibr session:scan ${session.id}          # structured scan data`);
-        console.log(`  npx ibr session:capture ${session.id}        # screenshot + scan together`);
-        console.log(`  npx ibr session:wait ${session.id} "<selector>"`);
+        console.log(`  ibr session:click ${session.id} "<selector>"`);
+        console.log(`  ibr session:type ${session.id} "<selector>" "<text>"`);
+        console.log(`  ibr session:screenshot ${session.id}`);
+        console.log(`  ibr session:scan ${session.id}          # structured scan data`);
+        console.log(`  ibr session:capture ${session.id}        # screenshot + scan together`);
+        console.log(`  ibr session:wait ${session.id} "<selector>"`);
         console.log('');
         if (options.autoCapture) {
           console.log('Auto-capture: ON (screenshot + scan after every interaction)');
           console.log('');
         }
-        console.log('To close: npx ibr session:close all');
+        console.log('To close: ibr session:close all');
         console.log('');
         if (!ownsBrowser) {
           console.log('Connected to external browser. Session metadata saved.');
@@ -2080,12 +2086,11 @@ program
         await new Promise<void>((resolve) => {
           let cleanedUp = false;
           let idleTimer: ReturnType<typeof setInterval> | undefined;
-          let ownerTimer: ReturnType<typeof setInterval> | undefined;
           const cleanup = async () => {
             if (cleanedUp) return;
             cleanedUp = true;
             if (idleTimer) clearInterval(idleTimer);
-            if (ownerTimer) clearInterval(ownerTimer);
+            clearInterval(ownerTimer);
             console.log('\nShutting down browser server...');
             try { await driver.close(); } catch { /* best effort */ }
             // Remove the manifest we wrote. Without this every terminated
@@ -2119,7 +2124,7 @@ program
           // Independent of idle: an owner whose manifest was removed or taken
           // over can no longer be reached by any IBR command (and has no
           // activity clock), so it would hold its browser forever.
-          ownerTimer = setInterval(() => {
+          const ownerTimer = setInterval(() => {
             void manifestOwnedBy(outputDir, process.pid).then((owned) => {
               if (!cleanedUp && owned === false) {
                 console.log('\nThe browser-server manifest no longer names this process; closing its browser.');
@@ -2158,8 +2163,8 @@ program
           console.log('');
         }
         console.log('Use session commands to interact:');
-        console.log(`  npx ibr session:type ${session.id} "<selector>" "<text>"`);
-        console.log(`  npx ibr session:click ${session.id} "<selector>"`);
+        console.log(`  ibr session:type ${session.id} "<selector>" "<text>"`);
+        console.log(`  ibr session:click ${session.id} "<selector>"`);
       }
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
@@ -2179,7 +2184,7 @@ async function getSession(outputDir: string, sessionId: string) {
     console.error(`Reason: ${inspection.reason}`);
     console.log('');
     console.log('Start one with:');
-    console.log('  npx ibr session:start <url>');
+    console.log('  ibr session:start <url>');
     console.log('');
     console.log('The first session:start launches the server and keeps it alive.');
     console.log('Run session commands in a separate terminal.');
@@ -2194,7 +2199,7 @@ async function getSession(outputDir: string, sessionId: string) {
     console.log('  1. The session ID is incorrect');
     console.log('  2. The session was created with a different browser server');
     console.log('');
-    console.log('List sessions with: npx ibr session:list');
+    console.log('List sessions with: ibr session:list');
     process.exit(EXIT_TOOL_ERROR);
   }
 
@@ -2235,7 +2240,7 @@ program
       if (msg.includes('intercept') || msg.includes('pointer-events')) {
         console.log('Tip: Element is blocked by an overlay (modal, backdrop, etc.)');
         console.log('     Use --force to click through, or dismiss the overlay first');
-        console.log('     npx ibr session:click ' + sessionId + ' "' + selector + '" --force');
+        console.log('     ibr session:click ' + sessionId + ' "' + selector + '" --force');
       } else if (msg.includes('not visible') || msg.includes('Timeout')) {
         console.log('Tip: IBR auto-filters to visible elements. Element may be:');
         console.log('     - Hidden by CSS (display:none, visibility:hidden)');
@@ -2634,7 +2639,7 @@ program
         console.log('No sessions found.');
         console.log('');
         console.log('Start one with:');
-        console.log('  npx ibr session:start <url>');
+        console.log('  ibr session:start <url>');
         return;
       }
 
@@ -2648,7 +2653,7 @@ program
       if (!serverRunning) {
         console.log('');
         console.log('These ids are on-disk records only. Only the "Browser server" line above');
-        console.log('reports liveness. Start a new server with: npx ibr session:start <url>');
+        console.log('reports liveness. Start a new server with: ibr session:start <url>');
       }
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
@@ -2677,7 +2682,7 @@ program
         console.log('No pending operations.');
         console.log('');
         console.log('Safe to close browser server:');
-        console.log('  npx ibr session:close all');
+        console.log('  ibr session:close all');
         return;
       }
 
@@ -2686,7 +2691,7 @@ program
       console.log(formatPendingOperations(pending));
       console.log('');
       console.log('Wait for these to complete, or use:');
-      console.log('  npx ibr session:close all --force');
+      console.log('  ibr session:close all --force');
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
       process.exit(EXIT_TOOL_ERROR);
@@ -2874,9 +2879,9 @@ program
       console.error('Error:', msg);
       console.log('');
       console.log('Tip: Script must be valid JavaScript. Examples:');
-      console.log('  npx ibr session:eval <id> "document.title"');
-      console.log('  npx ibr session:eval <id> "document.querySelectorAll(\'.item\').length"');
-      console.log('  npx ibr session:eval <id> "window.scrollY"');
+      console.log('  ibr session:eval <id> "document.title"');
+      console.log('  ibr session:eval <id> "document.querySelectorAll(\'.item\').length"');
+      console.log('  ibr session:eval <id> "window.scrollY"');
       process.exit(EXIT_TOOL_ERROR);
     }
   });
@@ -2959,15 +2964,15 @@ program
         const stillOpen = await session.detectModal();
         if (stillOpen.hasModal) {
           console.log('Warning: Modal may still be open. Try:');
-          console.log(`  npx ibr session:press ${sessionId} Escape`);
-          console.log(`  npx ibr session:click ${sessionId} ".backdrop" --force`);
+          console.log(`  ibr session:press ${sessionId} Escape`);
+          console.log(`  ibr session:click ${sessionId} ".backdrop" --force`);
         } else {
           console.log('Modal dismissed successfully');
         }
       } else {
         console.log('');
         console.log('To dismiss, run:');
-        console.log(`  npx ibr session:modal ${sessionId} --dismiss`);
+        console.log(`  ibr session:modal ${sessionId} --dismiss`);
       }
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
@@ -3292,7 +3297,7 @@ program
 
       // Contextual tip
       console.log('To capture baselines for these pages:');
-      console.log(`  npx ibr scan-start`);
+      console.log(`  ibr scan-start`);
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
       process.exit(EXIT_TOOL_ERROR);
@@ -3349,7 +3354,7 @@ program
       console.log(`Captured ${sessions.length}/${pages.length} pages.`);
       console.log('');
       console.log('Next: Make your changes, then run:');
-      console.log('  npx ibr scan-check');
+      console.log('  ibr scan-check');
 
       await ibr.close();
     } catch (error) {
@@ -3416,7 +3421,7 @@ program
       if (unexpected > 0 || broken > 0) {
         console.log('');
         console.log('Issues detected. View in UI:');
-        console.log('  npx ibr serve');
+        console.log('  ibr serve');
       }
 
       await ibr.close();
@@ -3457,10 +3462,10 @@ program
         console.log('Note: Some style differences may be intentional.');
         console.log('');
         console.log('To proceed, run with --confirm flag:');
-        console.log(`  npx ibr consistency ${url} --confirm`);
+        console.log(`  ibr consistency ${url} --confirm`);
         console.log('');
         console.log('Or for Claude Code automation:');
-        console.log(`  npx ibr consistency ${url} --confirm --format json`);
+        console.log(`  ibr consistency ${url} --confirm --format json`);
         return;
       }
 
@@ -4223,7 +4228,7 @@ program
       console.log(`Screenshot: ${paths.baseline}`);
       console.log('');
       console.log('After changes, run:');
-      console.log(`  npx ibr native:check ${session.id}`);
+      console.log(`  ibr native:check ${session.id}`);
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
       process.exit(EXIT_TOOL_ERROR);
@@ -4341,7 +4346,7 @@ program
 
       const { scanMacOS, formatMacOSScanResult } = await import('../native/index.js');
 
-      if (!options.json) {
+      if (!options.json && options.format !== 'compact') {
         console.log(`Scanning macOS app${options.app ? ` "${options.app}"` : ''}...`);
       }
 
@@ -4580,7 +4585,7 @@ program
       console.error('Error: at least one --action is required')
       console.error('')
       console.error('Usage:')
-      console.error('  npx ibr test-interact <url> --action "click:button:Submit" --expect "visible:Success"')
+      console.error('  ibr test-interact <url> --action "click:button:Submit" --expect "visible:Success"')
       process.exit(EXIT_TOOL_ERROR)
     }
 
@@ -4679,9 +4684,9 @@ program
 // ─── match command ────────────────────────────────────────────────────────────
 // Compare a design mockup PNG against a live rendered web page.
 // Usage:
-//   npx ibr match <mockup.png> <url>
-//   npx ibr match <mockup.png> <url> --selector '.hero-section'
-//   npx ibr match <mockup.png> <url> --mask-dynamic --save-diff diff.png
+//   ibr match <mockup.png> <url>
+//   ibr match <mockup.png> <url> --selector '.hero-section'
+//   ibr match <mockup.png> <url> --mask-dynamic --save-diff diff.png
 
 program
   .command('match <mockup> <url>')
@@ -4771,7 +4776,7 @@ program
 // ─── record-change command ────────────────────────────────────────────────────
 // Record a structured design change specification for later verification.
 // Usage:
-//   npx ibr record-change http://localhost:3000 \
+//   ibr record-change http://localhost:3000 \
 //     --element "header" \
 //     --description "Blue header, 48px bold" \
 //     --checks '[{"property":"color","operator":"contains","value":"blue","confidence":0.6}]'
@@ -4847,7 +4852,7 @@ program
       console.log(`  Saved to:    ${outputDir}/design-changes.json`);
       console.log('');
       console.log('To verify:');
-      console.log(`  npx ibr verify-changes ${url}`);
+      console.log(`  ibr verify-changes ${url}`);
     } catch (error) {
       console.error('Error:', error instanceof Error ? error.message : error);
       process.exit(EXIT_TOOL_ERROR);
@@ -4857,8 +4862,8 @@ program
 // ─── verify-changes command ───────────────────────────────────────────────────
 // Verify all recorded design changes against a live page.
 // Usage:
-//   npx ibr verify-changes http://localhost:3000
-//   npx ibr verify-changes http://localhost:3000 --json
+//   ibr verify-changes http://localhost:3000
+//   ibr verify-changes http://localhost:3000 --json
 
 program
   .command('verify-changes <url>')
@@ -4879,7 +4884,7 @@ program
         console.log('No design changes recorded.');
         console.log('');
         console.log('Record a change first:');
-        console.log('  npx ibr record-change <url> --element "header" --description "Blue header" --checks \'[...]\'');
+        console.log('  ibr record-change <url> --element "header" --description "Blue header" --checks \'[...]\'');
         return;
       }
 
@@ -5182,8 +5187,8 @@ program
 // ─── compare-browsers command ─────────────────────────────────────────────────
 // Run a scan in both Chrome and Safari, then diff screenshots + element lists.
 // Usage:
-//   npx ibr compare-browsers <url>
-//   npx ibr compare-browsers <url> --save-diff .ibr/browser-diff.png --json
+//   ibr compare-browsers <url>
+//   ibr compare-browsers <url> --save-diff .ibr/browser-diff.png --json
 
 program
   .command('compare-browsers <url>')
@@ -5668,7 +5673,10 @@ program
 // command bodies + the cross-process session store live in
 // src/bin/native-session-cli.ts / src/native/session-store.ts.
 registerNativeSessionCommands(program);
+registerScreenshotCommand(program, getBrowserConnectionOptions);
+registerImageCompareCommands(program);
 registerExternalActionEvidenceCommand(program);
 registerDesignSpecCommands(program);
+registerGuideCommand(program);
 
 program.parse();

@@ -84,7 +84,10 @@ afterAll(async () => {
     await driver.close()
   } finally {
     await Promise.all([server, foreignServer].map(
-      server => new Promise<void>(resolve => { server?.close(() => resolve()) ?? resolve() }),
+      server => new Promise<void>(resolve => {
+        if (server) server.close(() => resolve())
+        else resolve()
+      }),
     ))
   }
 })

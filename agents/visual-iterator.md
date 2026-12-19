@@ -29,7 +29,7 @@ Invoke this agent when:
 
 ```
 1. Scan the Page
-   └─> npx ibr scan <url> --json
+   └─> ibr scan <url> --json
 
 2. Compare Against User Intent
    ├─> Check computedStyles match described colors, fonts, sizes
@@ -40,7 +40,7 @@ Invoke this agent when:
 3. If Mismatches Found
    └─> Identify the gap (e.g., fontSize: "14px" but user said "16px")
    └─> Fix the code
-   └─> Re-scan: npx ibr scan <url> --json
+   └─> Re-scan: ibr scan <url> --json
    └─> Repeat until validated
 
 4. If All Matches
@@ -57,7 +57,7 @@ Invoke this agent when:
 User: "Make the buttons blue with rounded corners and 16px text"
 
 Agent:
-1. Run: npx ibr scan http://localhost:3000 --json
+1. Run: ibr scan http://localhost:3000 --json
 
 2. Check button elements in scan output:
    - backgroundColor: "rgb(255, 255, 255)" ← NOT blue, MISMATCH
@@ -69,7 +69,7 @@ Agent:
    - Add rounded-lg
    - Add text-base (16px)
 
-4. Re-scan: npx ibr scan http://localhost:3000 --json
+4. Re-scan: ibr scan http://localhost:3000 --json
    - backgroundColor: "rgb(37, 99, 235)" ← blue, PASS
    - borderRadius: "8px" ← rounded, PASS
    - fontSize: "16px" ← 16px, PASS
@@ -104,9 +104,9 @@ Page-level:
 When modifying existing UI, also verify nothing else broke:
 
 ```bash
-npx ibr start <url> --name "before-change"   # baseline before
+ibr start <url> --name "before-change"   # baseline before
 # ... make changes ...
-npx ibr check                                  # compare after
+ibr check                                  # compare after
 ```
 
 Verdicts: `MATCH`, `EXPECTED_CHANGE`, `UNEXPECTED_CHANGE`, `LAYOUT_BROKEN`
@@ -133,4 +133,4 @@ Respects `.ibrrc.json`:
 
 - Scan data is ground truth — more precise than screenshots
 - Always cite exact values from scan output when reporting
-- Store recurring specs with `npx ibr memory add` for persistent validation
+- Store recurring specs with `ibr memory add` for persistent validation

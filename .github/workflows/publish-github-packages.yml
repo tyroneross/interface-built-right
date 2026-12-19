@@ -56,7 +56,7 @@ jobs:
         # UNIT-ONLY, matching ci.yml's ubuntu job — same reason as
         # publish-npm.yml. This runner is ubuntu, so the real-Chrome CDP tests
         # (src/engine/compat.test.ts) and the Obsidian live-Chrome integration
-        # tests cannot pass here; ci.yml's `integration + native (macos-14)` job
+        # tests cannot pass here; ci.yml's `integration + native (macos-26)` job
         # is what grades them.
         env:
           IBR_UNIT_ONLY: "1"

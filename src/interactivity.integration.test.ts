@@ -24,6 +24,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { BrowserPool } from './engine/browser-pool.js'
 import { CompatPage } from './engine/compat.js'
 import { testInteractivity } from './interactivity.js'
+import { extractInteractiveElements } from './extract.js'
 
 const TEST_PAGE = `<!doctype html><html><head><style>
   li[role=button], div[role=button] { cursor: pointer; }
@@ -36,7 +37,7 @@ const TEST_PAGE = `<!doctype html><html><head><style>
     <!-- Genuinely inert. MUST still be reported. -->
     <div role="button" id="inert">Save</div>
   </ul>
-  <!-- A real <button> with no handler: the tagName escape hatch passes it. -->
+  <!-- A bare <button> with no handler; no longer passed by tagName (see interactivity.button-handlers.integration.test.ts). -->
   <button id="real-button">Submit</button>
   <details><summary id="disclosure">How it works</summary><p>body</p></details>
 <script>
@@ -81,4 +82,39 @@ describe('interactivity NO_HANDLER', () => {
   it('still flags a genuinely inert div styled as a button', () => {
     expect(noHandler.join(' ')).toContain('inert')
   })
+})
+
+/**
+ * Cross-lane agreement: the interactivity lane (`buttons[].hasHandler`) and the
+ * extract lane (`interactive.hasOnClick`) must give the same answer for the
+ * same button. `form-submit-btn` (a submit in a form with an action) used to be
+ * the one documented divergence; both lanes now credit its native activation.
+ */
+const CROSS_PAGE = `<!doctype html><html><body>
+  <form action="/x"><button id="form-submit-btn" type="submit">Save Form</button></form>
+  <form action="/z"><input id="input-submit" type="submit" value="Send Input"></form>
+  <button id="popover-btn" popovertarget="pop">Open Popover</button><div id="pop" popover>hi</div>
+  <button id="bare-btn">Bare</button>
+  <form><button id="no-action-submit" type="submit">No Action</button></form>
+</body></html>`
+const CROSS_URL = 'data:text/html,' + encodeURIComponent(CROSS_PAGE)
+const buttonIds = ['form-submit-btn', 'input-submit', 'popover-btn', 'bare-btn', 'no-action-submit']
+
+describe('interactivity vs extract cross-lane agreement', () => {
+  it.each(buttonIds)('%s: both lanes agree', async (id) => {
+    const crossPool = new BrowserPool({ launchOptions: { headless: true } })
+    const driver = await crossPool.acquire()
+    try {
+      await driver.navigate(CROSS_URL)
+      const page = new CompatPage(driver)
+      const interactivity = (await testInteractivity(page)).buttons.find(b => b.selector === `#${id}`)
+      const extracted = (await extractInteractiveElements(page)).find(e => e.selector === `#${id}`)
+      expect(interactivity).toBeDefined()
+      expect(extracted).toBeDefined()
+      expect(interactivity!.hasHandler).toBe(extracted!.interactive.hasOnClick)
+    } finally {
+      crossPool.release()
+      await crossPool.close()
+    }
+  }, 60_000)
 })

@@ -23,19 +23,19 @@ Uses two complementary algorithms:
 
 ```bash
 # Basic comparison
-npx ibr match mockup.png http://localhost:3000
+ibr match mockup.png http://localhost:3000
 
 # Compare only a specific section
-npx ibr match mockup.png http://localhost:3000 --selector '.hero-section'
+ibr match mockup.png http://localhost:3000 --selector '.hero-section'
 
 # Auto-mask timestamps, ads, and live regions before comparison
-npx ibr match mockup.png http://localhost:3000 --mask-dynamic
+ibr match mockup.png http://localhost:3000 --mask-dynamic
 
 # Save the pixel diff image for visual inspection
-npx ibr match mockup.png http://localhost:3000 --save-diff diff.png
+ibr match mockup.png http://localhost:3000 --save-diff diff.png
 
 # JSON output (for scripting / CI)
-npx ibr match mockup.png http://localhost:3000 --json
+ibr match mockup.png http://localhost:3000 --json
 ```
 
 ## Parameters
@@ -80,10 +80,10 @@ Mockup Match: hero-section
 
 ```bash
 # In CI: fail if mockup match drops below pass threshold
-npx ibr match designs/hero.png http://localhost:3000 --selector '.hero' --json
+ibr match designs/hero.png http://localhost:3000 --selector '.hero' --json
 
 # During development: iterate with diff images
-npx ibr match mockup.png http://localhost:3000 --save-diff /tmp/diff.png
+ibr match mockup.png http://localhost:3000 --save-diff /tmp/diff.png
 open /tmp/diff.png
 ```
 

@@ -32,7 +32,7 @@ export async function POST(  // nosec: single-user local tool; web-ui binds 127.
       return NextResponse.json(
         {
           error: 'No current screenshot to accept as baseline.',
-          hint: 'Run `npx ibr check` first to capture the current state.',
+          hint: 'Run `ibr check` first to capture the current state.',
         },
         { status: 400 }
       );

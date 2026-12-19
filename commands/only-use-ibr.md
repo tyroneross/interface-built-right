@@ -25,7 +25,7 @@ mode: only
 Mode: **only** (enforced)
 
 Playwright capture tools are BLOCKED:
-- browser_take_screenshot → Use `npx ibr start <url>`
+- browser_take_screenshot → Use `ibr start <url>`
 - browser_snapshot → Use IBR web UI extraction
 
 Playwright interaction tools REMAIN AVAILABLE:
@@ -48,7 +48,7 @@ Report:
 IBR Mode: ONLY (enforced)
 
 BLOCKED (use IBR instead):
-  ✗ browser_take_screenshot → npx ibr start <url>
+  ✗ browser_take_screenshot → ibr start <url>
   ✗ browser_snapshot → IBR web UI extraction
 
 STILL AVAILABLE (use when IBR cannot cover the automation):
@@ -91,7 +91,7 @@ Report: "Switched to **prefer** mode. Playwright capture tools are now available
 ## Why This Exists
 
 Enforces consistent use of IBR for capture and validation, ensuring:
-- All UI validation uses structured scan data (`npx ibr scan`)
+- All UI validation uses structured scan data (`ibr scan`)
 - Screenshots go to managed `.ibr/sessions/`
 - Metadata is captured with every session
 - Comparison and design validation workflows are available

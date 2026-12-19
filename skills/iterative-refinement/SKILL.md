@@ -51,7 +51,7 @@ Run `ibr scan` on the target URL after making changes. Read the scan output care
 
 - **For `scan_pass` criteria**: Look for `Verdict: PASS`. Any other verdict means more work needed.
 - **For `zero_issues` criteria**: Look for `Issues (0)`. Any issue count above zero means more work needed.
-- **For `compare_match` criteria**: Run `ibr compare` instead. Look for `Verdict: MATCH` or `EXPECTED_CHANGE`.
+- **For `compare_match` criteria**: Run `ibr check` instead. Look for `Verdict: MATCH` or `EXPECTED_CHANGE`.
 - **For `custom` criteria**: When the task is subjectively complete, output `<ibr-done/>` in the response.
 
 ### 5. Exit Attempt

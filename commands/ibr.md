@@ -17,6 +17,8 @@ Route this request to the appropriate ibr subcommand or skill based on the user'
 3. If the request clearly doesn't fit any subcommand but matches a `ibr` skill (listed in your available skills), load the skill and follow its guidance instead.
 4. If nothing fits, say so and list the subcommands. Do NOT guess.
 
+Not sure which command fits? Run `ibr guide` (or `ibr guide --json`) and follow the matching job.
+
 ## Design skill routing
 
 - If the request is to initiate, plan, or direct a UI build, route to `/ibr:build` or load `design-director` when the user is not asking to implement yet.
@@ -44,6 +46,8 @@ Route this request to the appropriate ibr subcommand or skill based on the user'
 
 These capabilities have no slash command. Load the named skill and follow it.
 
+- **Measure or operate something already on the user's screen: an open browser or Electron app, a macOS app, a window** → run `ibr guide measure-open-app` or `ibr guide operate-mac-app`
+- **Ask one quick question about a page** → run `ibr ask <url> "<question>"`
 - **Scan, audit, validate, check accessibility, find regressions, compare browsers** → load `design-validation`
 - **Test a form, login, or search; click through a flow; assert an interaction; generate a test file** → load `interactive-testing`
 - **Scan a native iOS / watchOS / macOS app; touch targets; a11y labels** → load `native-testing`

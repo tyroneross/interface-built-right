@@ -24,7 +24,7 @@ import { isSelectableMacOSRow } from '../native/actions.js';
  */
 
 import type { Command } from 'commander';
-import { assignRefs, diffRefs, formatDiff, formatRefLine, loadRefs, saveRefs, writeFullPayload, type RawElement, type RefEntry } from '../native/compact-refs.js';
+import { assignRefs, diffRefs, formatDiff, summarizeDiff, formatRefLine, loadRefs, saveRefs, writeFullPayload, type RawElement, type RefEntry } from '../native/compact-refs.js';
 import { DEFAULT_SESSION_STORE_DIR } from '../native/session-store.js';
 import { executeOnSimulator, normalizeAction, readSimulatorElements, type CanonicalAction } from '../native/computer-use.js';
 import { randomUUID } from 'crypto';
@@ -388,15 +388,31 @@ export interface ActionOptions {
   ref?: string;
   /** Append the resolved step to this replay file (macOS element actions). */
   record?: string;
+  /** Ref diff presentation; complete observations/diffs remain in fullReport. */
+  diff?: 'summary' | 'full';
 }
 
 const ELEMENT_ACTIONS = new Set(['click', 'press', 'fill', 'type', 'focus', 'showMenu', 'increment', 'decrement', 'confirm', 'cancel', 'scroll', 'scrollToVisible', 'check', 'select']);
+
+function presentDiff(d: ReturnType<typeof diffRefs>, before: RefEntry[], text: string, detail = 'summary') {
+  const { summary, lines, nextControls, text: heading } = summarizeDiff(d, before);
+  if (detail === 'full') {
+    const diffSummary = { ...summary, shown: summary.shown + summary.omitted, omitted: 0, nextControlsOmitted: 0 };
+    return { json: { diffDetail: detail, diffSummary, diff: text.split('\n') }, text };
+  }
+  return {
+    json: { diffDetail: detail, diffSummary: summary, diff: lines, nextControls },
+    text: heading === lines[0] ? heading : [heading, ...lines, ...nextControls].join('\n'),
+  };
+}
 
 export async function handleAction(opts: ActionOptions, deps: CliDeps = defaultCliDeps()): Promise<CliResult> {
   const stored = deps.readSession(opts.sessionId);
   if (!stored) return sessionNotFound(opts.sessionId);
 
   if (opts.format && !['full', 'compact'].includes(opts.format)) return invalidTarget('Use --format full or compact.');
+  if (opts.diff !== undefined && !['summary', 'full'].includes(opts.diff)) return invalidTarget('Use --diff summary or full.');
+  if (opts.diff && !opts.ref) return invalidTarget('--diff requires --ref.');
   if (opts.observe && (stored.type !== 'macos' || !ELEMENT_ACTIONS.has(opts.action) || opts.ref)) {
     return invalidTarget('--observe requires a macOS element action without --ref.');
   }
@@ -565,24 +581,27 @@ export async function handleAction(opts: ActionOptions, deps: CliDeps = defaultC
         { sessionId: opts.sessionId, ...payload, actionDelivered: true, refReconciliation: 'missing-settled-observation' }));
     }
     const after = observation as Record<string, unknown>;
+    const complete = Array.isArray(after.elements) &&
+      !(typeof after.totalElements === 'number' && after.elements.length < after.totalElements);
+    const afterRefs = complete ? assignRefs(elementsOf(after), beforeRefs) : undefined;
+    const d = afterRefs && diffRefs(beforeRefs, afterRefs);
+    const diff = d && formatDiff(d);
     let fullReport: string;
-    try { fullReport = await saveNativeReport({ action: payload, before: beforeRefs, after, observedAt: new Date().toISOString() }, refsDir); }
+    try { fullReport = await saveNativeReport({ action: payload, before: beforeRefs, after, afterRefs, diff: d, diffText: diff, observedAt: new Date().toISOString() }, refsDir); }
     catch (error) { return actionFailed(`Action delivered; evidence could not be saved: ${String(error)}`, { sessionId: opts.sessionId, ...payload }); }
-    const afterRefs = assignRefs(elementsOf(after), beforeRefs);
-    if (!Array.isArray(after.elements) || (typeof after.totalElements === 'number' && after.elements.length < after.totalElements)) {
+    if (!afterRefs || !d || !diff) {
       return actionFailed('Action delivered; incomplete observation cannot reconcile refs.', { sessionId: opts.sessionId, ...payload, actionDelivered: true, refReconciliation: 'rejected-partial', fullReport });
     }
-    const d = diffRefs(beforeRefs, afterRefs);
-    const diff = formatDiff(d);
     saveRefs(refsDir, opts.sessionId, afterRefs, JSON.stringify(stored));
     const { observation: _snapshot, elements: _elements, ...validation } = postAction ?? {};
+    const presentation = presentDiff(d, beforeRefs, diff, opts.diff);
     return {
       exitCode: EXIT_OK,
       json: { ok: true, exitCode: EXIT_OK, sessionId: opts.sessionId, action: opts.action, ref: opts.ref,
         actionDelivered: payload.actionDelivered, verificationPassed: payload.verificationPassed,
         axChanged: d.added.length + d.removed.length + d.updated.length > 0,
-        postAction: validation, fullReport, diff: diff.split('\n'), recorded },
-      text: `✓ ${opts.action} ${opts.ref}\n${diff}${recNote}`,
+        postAction: validation, fullReport, ...presentation.json, recorded },
+      text: `✓ ${opts.action} ${opts.ref}\n${presentation.text}\nFull evidence: ${fullReport}${recNote}`,
     };
   }
 
@@ -604,9 +623,11 @@ export interface ComputerUseOptions {
   actionJson: string;
   /** Append click steps (with the tapped element's fingerprint) to this replay file. */
   record?: string;
+  diff?: 'summary' | 'full';
 }
 
 export async function handleComputerUse(opts: ComputerUseOptions, deps: CliDeps = defaultCliDeps()): Promise<CliResult> {
+  if (opts.diff !== undefined && !['summary', 'full'].includes(opts.diff)) return invalidTarget('Use --diff summary or full.');
   const stored = deps.readSession(opts.sessionId);
   if (!stored) return sessionNotFound(opts.sessionId);
   if (stored.type !== 'simulator' || !stored.device) {
@@ -659,15 +680,19 @@ export async function handleComputerUse(opts: ComputerUseOptions, deps: CliDeps 
   const d = diffRefs(before, after);
   const diff = formatDiff(d);
   if (d.added.length + d.removed.length + d.updated.length === 0) return actionFailed('Action delivered; no observable AX effect verified.', { sessionId: opts.sessionId, actionDelivered: true, verificationPassed: false, axChanged: false, diff: diff.split('\n') });
+  let fullReport: string;
+  try { fullReport = writeFullPayload(refsDir, opts.sessionId, 'action', { action: action.kind, before, after, diff: d, diffText: diff }); }
+  catch (error) { return actionFailed(`Action delivered; evidence could not be saved: ${String(error)}`, { sessionId: opts.sessionId, actionDelivered: true, verificationPassed: true }); }
   if (res.success && recordStep && opts.record) {
     try { recorded = appendReplayStep(opts.record, recordStep); } catch (err) { recordError = err instanceof Error ? err.message : String(err); }
   }
   const recNote = recorded ? `\nrecorded step ${recorded} -> ${opts.record}` : recordError ? `\nnot recorded: ${recordError}` : '';
+  const presentation = presentDiff(d, before, diff, opts.diff);
   return {
     exitCode: EXIT_OK,
-    json: { ok: true, exitCode: EXIT_OK, sessionId: opts.sessionId, action: action.kind, actionDelivered: true, verificationPassed: d.added.length + d.removed.length + d.updated.length > 0,
-        axChanged: d.added.length + d.removed.length + d.updated.length > 0, diff: diff.split('\n'), recorded },
-    text: `✓ ${action.kind}\n${diff}${recNote}`,
+    json: { ok: true, exitCode: EXIT_OK, sessionId: opts.sessionId, action: action.kind, actionDelivered: true, verificationPassed: true,
+        axChanged: true, ...presentation.json, fullReport, recorded },
+    text: `✓ ${action.kind}\n${presentation.text}\nFull evidence: ${fullReport}${recNote}`,
   };
 }
 
@@ -838,7 +863,8 @@ export function registerNativeSessionCommands(program: Command): void {
     .description('Perform a native session action by accessible name (CLI parity for native_session_action)')
     .requiredOption('--action <kind>', 'click|press|fill|type|focus|showMenu|increment|decrement|confirm|cancel|scroll|scrollToVisible|check|select|drag|keystroke|app|menuPath|resizeWindow')
     .option('--target <name>', 'Accessible name / AX identifier / description / value to target')
-    .option('--ref <eN>', 'Short ref from `native:session:read --what refs`; prints only the AX diff after acting')
+    .option('--ref <eN>', 'Short ref from `native:session:read --what refs`; returns a bounded change summary and saved full evidence')
+    .option('--diff <detail>', 'Ref diff detail: summary (default) or full')
     .option('--value <text>', 'Text for fill/type actions')
     .option('--role <role>', 'Optional role filter')
     .option('--wait-for <name>', 'Expected post-action target to poll for; failing to settle is a non-zero exit')
@@ -859,6 +885,7 @@ export function registerNativeSessionCommands(program: Command): void {
       action: string;
       observe?: boolean;
       format?: 'full' | 'compact';
+      diff?: 'summary' | 'full';
       target?: string;
       value?: string;
       role?: string;
@@ -881,6 +908,7 @@ export function registerNativeSessionCommands(program: Command): void {
         action: opts.action,
         observe: opts.observe,
         format: opts.format,
+        diff: opts.diff,
         target: opts.target,
         value: opts.value,
         role: opts.role,
@@ -904,9 +932,10 @@ export function registerNativeSessionCommands(program: Command): void {
     .command('native:cu <sessionId> <actionJson>')
     .description('Computer-use action on a simulator session. Accepts Anthropic ({"action":"left_click","coordinate":[x,y]}) or OpenAI ({"type":"click","x":1,"y":2}) JSON; prints the AX diff, screenshots as a file path')
     .option('--record <file>', 'Append click steps to a replay file; re-run with native:replay')
+    .option('--diff <detail>', 'AX diff detail: summary (default) or full')
     .option('--json', 'Emit structured JSON to stdout')
-    .action(async (sessionId: string, actionJson: string, opts: { json?: boolean; record?: string }) => {
-      emit(await handleComputerUse({ sessionId, actionJson, record: opts.record }), opts.json);
+    .action(async (sessionId: string, actionJson: string, opts: { json?: boolean; record?: string; diff?: 'summary' | 'full' }) => {
+      emit(await handleComputerUse({ sessionId, actionJson, record: opts.record, diff: opts.diff }), opts.json);
     });
 
   program

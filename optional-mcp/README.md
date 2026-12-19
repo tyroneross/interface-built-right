@@ -1,6 +1,6 @@
 # IBR MCP server — dormant by default, opt-in
 
-IBR ships three surfaces: a CLI (`ibr` / `npx ibr ...`), a programmatic API
+IBR ships three surfaces: a CLI (`ibr` / `ibr ...`), a programmatic API
 (`@tyroneross/interface-built-right`'s `exports` map), and an MCP server. As of
 this change, **only the CLI and the API are auto-wired.** The MCP server still
 builds, still ships in the npm package, and its tests still run — but Claude
@@ -17,11 +17,9 @@ because `.mcp.json` no longer lives at the plugin root.
   (e.g. Playwright/Puppeteer) instead of falling back to the CLI. Making MCP
   opt-in removes that ambient dependency; the skills and commands in this repo
   now point at the CLI explicitly.
-- Some MCP-only conveniences (notably the ad-hoc `screenshot` tool, the
-  `references` design-library manager, and the `design_system` mutators —
-  `set_token` / `add_principle` / `set_severity`) do not yet have a CLI
-  equivalent. Re-enable MCP if you rely on those; see the workarounds inside
-  the relevant `skills/*/SKILL.md` files.
+- Only the `references` library manager (list, show and delete saved captures) has
+  no CLI command. Without it, references are PNG files in `.ibr/references/`.
+  `ibr screenshot` replaces the MCP `screenshot` tool.
 - New capability lands on the CLI and API going forward. The MCP server is
   maintained only in the sense that it keeps building and its existing tests
   keep passing — it is not where new tools get added.

@@ -41,7 +41,7 @@ Check if IBR was already run in this session.
 
 ```bash
 # Look for IBR output in conversation
-if echo "$CONVERSATION_SUMMARY" | grep -qE "npx ibr|Element Audit|NO_HANDLER|PLACEHOLDER_LINK|session:screenshot"; then
+if echo "$CONVERSATION_SUMMARY" | grep -qE "ibr|Element Audit|NO_HANDLER|PLACEHOLDER_LINK|session:screenshot"; then
   echo "IBR_VERIFIED"
 else
   echo "IBR_NOT_RUN"
@@ -55,7 +55,7 @@ Block completion and require verification.
 ```json
 {
   "decision": "block",
-  "reason": "UI work detected but IBR design validation not found.\n\nBefore completing this task, validate your implementation matches the user's intent:\n\n```bash\nnpx ibr scan <url> --json\n```\n\nOr for interactive pages:\n```bash\nnpx ibr session:start <url> --name \"validation\"\nnpx ibr session:screenshot <session_id>\n```\n\nCheck scan output for:\n- computedStyles match user's description (colors, fonts, layout)\n- NO_HANDLER errors (buttons without click handlers)\n- PLACEHOLDER_LINK errors (links with href=\"#\")\n- TOUCH_TARGET_SMALL warnings\n- Console errors\n\nAfter validation, you may complete the task."
+  "reason": "UI work detected but IBR design validation not found.\n\nBefore completing this task, validate your implementation matches the user's intent:\n\n```bash\nibr scan <url> --json\n```\n\nOr for interactive pages:\n```bash\nibr session:start <url> --name \"validation\"\nibr session:screenshot <session_id>\n```\n\nCheck scan output for:\n- computedStyles match user's description (colors, fonts, layout)\n- NO_HANDLER errors (buttons without click handlers)\n- PLACEHOLDER_LINK errors (links with href=\"#\")\n- TOUCH_TARGET_SMALL warnings\n- Console errors\n\nAfter validation, you may complete the task."
 }
 ```
 

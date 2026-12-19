@@ -17,22 +17,22 @@ Run one iteration of a test-fix loop. Tracks convergence across iterations using
 
 ```bash
 # Single iteration using IBR scan
-npx ibr iterate http://localhost:3000
+ibr iterate http://localhost:3000
 
 # Use a declarative test file instead of scan
-npx ibr iterate http://localhost:3000 --test .ibr-test.json
+ibr iterate http://localhost:3000 --test .ibr-test.json
 
 # Cap at 7 iterations
-npx ibr iterate http://localhost:3000 --max-iterations 7
+ibr iterate http://localhost:3000 --max-iterations 7
 
 # Skip user approval at checkpoint iterations
-npx ibr iterate http://localhost:3000 --auto-approve
+ibr iterate http://localhost:3000 --auto-approve
 
 # JSON output
-npx ibr iterate http://localhost:3000 --json
+ibr iterate http://localhost:3000 --json
 
 # Reset state and start fresh
-npx ibr iterate http://localhost:3000 --reset
+ibr iterate http://localhost:3000 --reset
 ```
 
 ## Options
@@ -66,19 +66,19 @@ Claude Code uses this in a fix-and-iterate loop:
 
 ```bash
 # 1. Generate test file
-npx ibr generate-test http://localhost:3000
+ibr generate-test http://localhost:3000
 
 # 2. Run first iteration
-npx ibr iterate http://localhost:3000 --test .ibr-test.json
+ibr iterate http://localhost:3000 --test .ibr-test.json
 
 # Claude Code fixes failing tests...
 
 # 3. Run next iteration
-npx ibr iterate http://localhost:3000 --test .ibr-test.json
+ibr iterate http://localhost:3000 --test .ibr-test.json
 
 # 4. Continue until resolved or budget exceeded
 # Use --json to read convergence state programmatically
-npx ibr iterate http://localhost:3000 --test .ibr-test.json --json
+ibr iterate http://localhost:3000 --test .ibr-test.json --json
 ```
 
 ## State Persistence

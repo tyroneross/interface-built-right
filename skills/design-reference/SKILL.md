@@ -19,23 +19,23 @@ Capture screenshots of any web page — local or external — and return the ima
 
 ## Invocation
 
-There is no dedicated one-shot CLI screenshot command yet — the ad-hoc
-`screenshot` tool and the `references` library manager below are currently
-MCP-only. IBR's MCP server is dormant/opt-in by default (see
-`optional-mcp/README.md` to re-enable it). Until then, the closest CLI
-workaround is `npx ibr start <url> [--name "<label>"]`, which captures a
-screenshot into `.ibr/sessions/<id>/` (view it directly or via
-`npx ibr screenshots:view <path>`) — it lacks `selector`/`save_as`/reference-
-library management. Never substitute Playwright/Puppeteer for this; re-enable
-MCP instead if you need the full capability.
+```bash
+ibr screenshot <url> page.png
+ibr screenshot <url> .ibr/references/<name>.png        # keep it as a reference
+ibr screenshot <url> card.png --selector "<css>"
+ibr -v mobile screenshot <url> phone.png --full-page
+```
+
+Open the printed path with the Read tool to see the image. Never substitute
+Playwright or Puppeteer.
 
 ## Primary Workflow: Capture & View
 
-Call the `ibr screenshot` MCP tool to navigate to any URL and return the captured image.
+Run `ibr screenshot <url> <file>`, then open the file with the Read tool.
 
-**Input:** `url` (required), plus optional `viewport`, `selector`, `full_page`, `wait_for`, `delay`, `save_as`
+**Options:** `--selector`, `--full-page`, `--wait-for`, `--delay`, `--force`, `--json`, and the top-level `-v <viewport>`
 
-**Returns:** Base64 image content block (visible in context) + metadata text
+**Returns:** the PNG path
 
 ### Basic capture
 
@@ -45,15 +45,15 @@ Call `ibr screenshot` with just the URL. The returned image enables describing v
 
 External sites (Mobbin, Dribbble, etc.) are JS-heavy. The tool auto-applies a 2000ms delay for non-localhost URLs. For sites needing more time:
 
-- Increase `delay` (e.g., `delay: 5000` for slow-loading galleries)
-- Set `wait_for` to a CSS selector for specific content (e.g., `wait_for: ".design-image"`)
-- Set `selector` to capture just the design element, excluding page chrome
+- Raise `--delay` (for example `--delay 5000` for slow galleries)
+- Set `--wait-for` to a CSS selector for specific content (for example `--wait-for ".design-image"`)
+- Set `--selector` to capture just the design element, excluding page chrome
 
 ### Viewport options
 
 - `desktop` (default): 1920x1080 — full desktop view
-- `mobile`: 375x667 — mobile design patterns
-- `tablet`: 768x1024 — tablet layouts
+- `mobile`: 390x844 — mobile design patterns
+- `tablet`: 820x1180 — tablet layouts
 
 ### Element capture
 
@@ -77,9 +77,11 @@ save_as: "competitor-pricing-page"
 
 References are stored in `.ibr/references/` with an `index.json` manifest tracking name, URL, viewport, capture date, and file size.
 
-## Managing References
+## Managing References (optional MCP server only)
 
-Call the `ibr references` MCP tool to manage saved designs.
+Without MCP, references are plain files: list `.ibr/references/` and open the PNG.
+
+Call the `references` MCP tool to manage saved designs.
 
 ### List all references
 
@@ -97,10 +99,10 @@ Call with `action: "delete"` and `name: "reference-name"`. Removes both the PNG 
 
 | Need | Tool | Returns |
 |------|------|---------|
-| See what a page looks like | `ibr screenshot` | Image (visible in context) |
+| See what a page looks like | `ibr screenshot <url> page.png` | PNG path. Open it with the Read tool |
 | Exact CSS values, handlers, a11y | `ibr scan` | Structured text data |
-| Save a design for later | `ibr screenshot` with `save_as` | Image + saves to library |
-| Retrieve a saved design | `ibr references` with `show` | Image from library |
+| Save a design for later | `ibr screenshot <url> .ibr/references/<name>.png` | PNG path |
+| Retrieve a saved design | Open `.ibr/references/<name>.png` | Image |
 | Visual regression baseline | `ibr snapshot` | Session-managed baseline |
 | Compare after changes | `ibr compare` | Diff verdict + regions |
 
@@ -113,7 +115,7 @@ Both tools complement each other. Capture a screenshot for visual context, then 
 
 ## Workflow: Replicate an External Design
 
-1. Capture the target design: call `ibr screenshot` with `save_as`
+1. Capture the target design: run `ibr screenshot <url> .ibr/references/<name>.png`
 2. Implement the UI based on the captured reference image
 3. Validate the implementation: call `ibr scan` to check CSS, handlers, a11y
 4. Compare visually: call `ibr screenshot` on the local implementation
