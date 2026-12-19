@@ -181,6 +181,44 @@ increment before it is cut into a release.
   against 23 on disk (`obsidian-plugin-ui` undocumented), commands listed 27/30
   against 31 (`/ibr:ibr` undocumented). Both corrected alongside the new entries.
 
+## [1.6.1](https://github.com/tyroneross/interface-built-right/compare/v1.6.0...v1.6.1) (2026-12-19)
+
+
+### Features
+
+* **cli:** add ibr guide so an agent can pick the right command ([e40ff93](https://github.com/tyroneross/interface-built-right/commit/e40ff93a9a824b906c45a222a2ab1b08f5569ce0))
+* **cli:** add ibr screenshot, the snapshot and compare names, and a plugin launcher ([2505107](https://github.com/tyroneross/interface-built-right/commit/250510728636d01b7641cc09c4772515e31cfcac))
+* **design:** add reviewed design and audit lessons ([46daf17](https://github.com/tyroneross/interface-built-right/commit/46daf171c4fd039af833d702daf72f49d06c9496))
+* make IBR discoverable to agents and free of runtime dependencies ([9543437](https://github.com/tyroneross/interface-built-right/commit/954343794ae055dd125290b09ec15067d72ec3f0))
+* **native:** add ax-stress to reproduce crashes caused by accessibility reads ([0578b61](https://github.com/tyroneross/interface-built-right/commit/0578b611578039a9981745ee349c2bb615d9cac7))
+* **native:** ax-stress also reads the whole tree in one hierarchy request ([fc960f8](https://github.com/tyroneross/interface-built-right/commit/fc960f8fe3e82ed205d606ceee35ac126ceec762))
+* **native:** print a bounded summary of native action changes ([ebbf69b](https://github.com/tyroneross/interface-built-right/commit/ebbf69b91c4109d4e1519469724251099699f85b))
+* **native:** summarize native action changes and compare local images ([5af3032](https://github.com/tyroneross/interface-built-right/commit/5af3032dba68f3a945e1d79985b57fc91c63894b))
+* **scripts:** view_check, one command and one verdict for a delivered HTML view ([86825b2](https://github.com/tyroneross/interface-built-right/commit/86825b24933a83d7f5dcdf1308e90fa11b7b3838))
+
+
+### Bug Fixes
+
+* **cdp:** fall back to the ws package when Node lacks a global WebSocket ([88b62dd](https://github.com/tyroneross/interface-built-right/commit/88b62dde44b2530d3dfd6b6ab3905f32e9fd9007))
+* **cli:** guide output no longer reads as if job names were commands ([6acadec](https://github.com/tyroneross/interface-built-right/commit/6acadecaa7120df0eba70ab8b61376a1023bbb7d))
+* **cli:** reserve screenshot files, reject conflicting options, list nested commands in the guide ([113edf0](https://github.com/tyroneross/interface-built-right/commit/113edf07d059d13632573ffceac425701cf89079))
+* **codex:** keep IBR hook discovery on demand ([253915d](https://github.com/tyroneross/interface-built-right/commit/253915d29b058ca85d808e345b175953f276f3cd))
+* **engine:** retry a refused Chrome socket before failing the command ([3636bb6](https://github.com/tyroneross/interface-built-right/commit/3636bb678dfc2bcd99275eb20b646e6ef131bdab))
+* **hooks:** declare a timeout on every hook ([d838a12](https://github.com/tyroneross/interface-built-right/commit/d838a12aa59daa016f6e2247eeb1a940fe2c3d1d))
+* **hooks:** declare a timeout on every hook ([b4e6d0a](https://github.com/tyroneross/interface-built-right/commit/b4e6d0ab33bcdf6d1a2a5fc09a9e8f186a2c7ce1))
+* **interactivity:** judge form buttons by what they submit ([6944007](https://github.com/tyroneross/interface-built-right/commit/6944007c927c361e0bafc7cfc302e68ca011da61))
+* **interactivity:** report a button as handled only with a real handler or native activation ([534edd8](https://github.com/tyroneross/interface-built-right/commit/534edd8628c077d0db2688dc78044e5a4d7e6fcc))
+* **lint:** narrow DB501 skips to visual hiding and state-bearing SVG labels ([4e9e029](https://github.com/tyroneross/interface-built-right/commit/4e9e029edd553dc0b087800d0783a4698e24e9c9))
+* **lint:** resolve theme scopes so DB502/AD108 stop flagging the three-block pattern ([f735a94](https://github.com/tyroneross/interface-built-right/commit/f735a94dab4a7d44ae59b843c9cfec0dd4f26f9d))
+* **lint:** stop DB501 grading hidden SVG arrowheads as colour-only state ([4428ef0](https://github.com/tyroneross/interface-built-right/commit/4428ef08d2ad4e4bc6aa6040e809a17a7b4ad33f))
+* **mcp:** read server version from package.json instead of a literal ([37b9365](https://github.com/tyroneross/interface-built-right/commit/37b9365c60fe99733b972149e5a59bcbcf569045))
+* **native:** ax-stress refuses to run blind on a locked screen or windowless app ([e9bedcd](https://github.com/tyroneross/interface-built-right/commit/e9bedcd17b979d74607ef4ddc723a383b46285dc))
+* **package:** publish type declarations that compile without zod installed ([0ecc054](https://github.com/tyroneross/interface-built-right/commit/0ecc054f1c68220adfe8163178aed2e79692e12c))
+* **package:** ship every build with no runtime dependencies ([4617de3](https://github.com/tyroneross/interface-built-right/commit/4617de37ce027156363c055aec7d76a95866ea1e))
+* **scan:** detect form submit listeners added with addEventListener ([2e30375](https://github.com/tyroneross/interface-built-right/commit/2e30375e7335e71a593ef545106d94d3f3b6592b))
+* **scan:** stop reading transparent and gradient page backgrounds as black ([9a90f38](https://github.com/tyroneross/interface-built-right/commit/9a90f38bfc6e6c160006ba40b8830b3b06e4d30e))
+* **scripts:** view_check needs nothing outside IBR ([2c0bade](https://github.com/tyroneross/interface-built-right/commit/2c0baded82363a27e4bf4d566f4feb363716f630))
+
 ## [1.6.0](https://github.com/tyroneross/interface-built-right/compare/v1.5.0...v1.6.0) (2026-09-29)
 
 
