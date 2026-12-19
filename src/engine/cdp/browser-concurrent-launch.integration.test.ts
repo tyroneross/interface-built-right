@@ -23,6 +23,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { EngineDriver } from '../driver.js'
+import { readSharedChromeState } from './shared-browser.js'
 import { BROWSER_SPAWN_TIMEOUT_MS } from '../net-timeout.js'
 
 // 4 real Chrome spawns, some of them contending and falling back to
@@ -39,9 +40,20 @@ describe('BrowserManager.launch — concurrent launches on the shared default pr
     process.env.HOME = fakeHome
   })
 
-  afterAll(() => {
+  afterAll(async () => {
     if (realHome !== undefined) process.env.HOME = realHome
     else delete process.env.HOME
+    // The launches start a shared Chrome that outlives them by design and
+    // keeps writing its profile. Stop the one recorded in this test's own
+    // home, and wait for it, before deleting the folder under it.
+    const pid = readSharedChromeState(join(fakeHome, '.ibr', 'shared-chrome'))?.pid
+    if (pid) {
+      const alive = () => { try { process.kill(pid, 0); return true } catch { return false } }
+      try { process.kill(pid, 'SIGTERM') } catch { /* already gone */ }
+      const deadline = Date.now() + 20_000
+      while (alive() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100))
+      if (alive()) { try { process.kill(pid, 'SIGKILL') } catch { /* already gone */ } }
+    }
     rmSync(fakeHome, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
   })
 
